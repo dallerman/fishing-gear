@@ -196,7 +196,7 @@ h2{font-size:clamp(26px,3vw,32px);margin-bottom:12px}
   <div class="wxgrid" id="sun"></div>
   <p class="foot">Sun times are calculated on the page and are accurate to within a few minutes. Golden hour is when the sun is below 6° above the horizon.</p>
   <h2 style="margin:28px 0 12px">Water in Drammenselva</h2>
-  <div class="wxgrid"><div class="wxcard" id="water"></div></div>
+  <div class="wxgrid"><div class="wxcard" id="water"></div><div class="wxcard" id="water2" hidden></div></div>
 </div></section>
 <style>
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}
@@ -619,6 +619,9 @@ const renderWater=hass=>{
   const S=hass&&hass.states||{};
   const g=id=>{const s=S[id];return s&&!/unknown|unavailable/.test(s.state)?s:null};
   const q=g("sensor.drammenselva_vannforing"),lv=g("sensor.drammenselva_vannstand"),tp=g("sensor.drammenselva_vanntemperatur"),dv=g("sensor.dovikfoss_vannforing");
+  const lq=g("sensor.li_bru_vannforing"),llv=g("sensor.li_bru_vannstand"),ltp=g("sensor.li_bru_vanntemperatur"),el2=document.getElementById("water2");
+  if(el2){if(lq||llv||ltp){const r2=(lbl,s,u)=>s?`<div style="display:flex;justify-content:space-between;gap:1em;padding:.25em 0;border-top:1px solid rgba(128,128,128,.2)"><span>${lbl}</span><b>${esc(s.state)} ${u}</b></div>`:"";const t2=[lq,llv,ltp].filter(Boolean).map(s=>new Date(s.last_updated)).sort((a,b)=>b-a)[0];
+    el2.hidden=false;el2.innerHTML=`<h3>Li bru</h3>${lq?`<b class="big">${esc(lq.state)} m³/s</b>`:""}<p>Flow</p>${r2("Water level",llv,"m")}${r2("Water temperature",ltp,"°C")}<p style="opacity:.7;font-size:.85em">NVE station 2.479.0, updated ${t2?t2.toLocaleTimeString("no-NO",{hour:"2-digit",minute:"2-digit"}):""}</p>`}else el2.hidden=true}
   if(q||lv||tp||dv){
     const row=(lbl,s,u)=>s?`<div style="display:flex;justify-content:space-between;gap:1em;padding:.25em 0;border-top:1px solid rgba(128,128,128,.2)"><span>${lbl}</span><b>${esc(s.state)} ${u}</b></div>`:"";
     const t=[q,lv,tp,dv].filter(Boolean).map(s=>new Date(s.last_updated)).sort((a,b)=>b-a)[0];
