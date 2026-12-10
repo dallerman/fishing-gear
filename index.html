@@ -377,7 +377,8 @@ const cats=[
     ["Eagle Products camp chair","With truge feet, olive green"]]},
   {c:"Hunting",items:[
     ["Sabatti Jakt Light shotgun","12/76, 71 cm barrels, lightweight aluminium receiver. Five chokes: 2 × IC, ¼, ½, ¾, full"],
-    ["Merkel RX Helix Carbon rifle",".308 Win straight-pull, 56 cm carbon barrel (17 mm), M15x1 thread, 3+1 magazine"]]},
+    ["Merkel RX Helix Carbon rifle",".308 Win straight-pull, 56 cm carbon barrel (17 mm), M15x1 thread, 3+1 magazine"],
+    ["Remington 597 rifle",".22 LR semi-automatic"]]},
   {c:"Planned",plan:1,items:[
     ["Guideline Experience Vest","To replace the Lawson vest. About €170 at ADH"],
     ["Guideline 21 L zipper backpack","Experience WP Zip 21, Smoke Grey. 1,699 kr at Skitt Fiske"],
@@ -390,7 +391,7 @@ const cats=[
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ICONS=[
-  [/shotgun|rifle|sabatti|merkel/i,"gun"],
+  [/shotgun|rifle|sabatti|merkel|remington/i,"gun"],
   [/first-aid|førstehjelp/i,"aid"],[/garmin|gps|compass/i,"gps"],[/bike|pannier/i,"bike"],[/headlamp|polarlys|lantern/i,"light"],
   [/burner|kettle|mug|bialetti|pan set|utensil|filter|trowel|thermos|spice/i,"cook"],[/sleeping bag|down bag/i,"sleep"],[/\bmat\b|aerostat|chair|pillow/i,"sleep"],
   [/hammock|skeeter|thermaquilt|trunk straps|ticket to the moon/i,"hammock"],[/tent|packraft|tarp/i,"tent"],
