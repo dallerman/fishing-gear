@@ -82,10 +82,23 @@ h1{font-size:clamp(36px,6vw,52px)}
   <p class="sub" style="margin-bottom:14px">Pick a trip to tick off its gear in the list below. Adjust by hand afterwards.</p>
   <div class="presets" id="presets"></div>
   <div id="tripWx"></div>
+  <div class="food" id="food"></div>
   <div class="wbar"><span>Packed weight <strong id="wKg">0 kg</strong></span><div class="meter" aria-hidden="true"><i id="wBar" style="width:0"></i></div><span id="wNote">Scale: 15 kg</span></div>
 </div></section>
 
 <style>
+.food{margin:14px 0;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.food .fh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.food h3{margin:0}
+.food .days{display:flex;align-items:center;gap:6px}
+.food .days button{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;font-size:18px;cursor:pointer}
+.food .days b{min-width:4.5em;text-align:center}
+.food ul{list-style:none;margin:0;padding:0}
+.food li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid rgba(255,255,255,.08);cursor:pointer}
+.food li.done span:first-child{text-decoration:line-through;opacity:.55}
+.food li span:first-child::before{content:"☐ ";opacity:.7}
+.food li.done span:first-child::before{content:"☑ "}
+.food .ft{opacity:.7;font-size:.85em;margin:8px 0 0}
 .rack{background:linear-gradient(180deg,var(--deep),var(--bg))}
 .fig{position:relative;height:clamp(380px,42vw,460px)}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -416,6 +429,21 @@ const PRESETS=[
  {k:"mountain",t:"Overnight in the mountains",d:"On foot, sleeping on the ground",items:["Vision Rivermaniac #4","Shimano STC AX Multi Length","Shimano Nasci FC 2500","DUO Spearhead Ryuki × 6","Fluorocarbon","RIO Powerflex tippet 5X","RIO Powerflex tippet 6X","Tapered leaders","Guideline Forceps Trout","Tiemco Shimazaki Dry-Shake","Rapala wading net","Newline Blaze sport glasses","Lawson mosquito hat","Jacket","Osprey Stratos 44","Dry bags","Mountain Equipment Aerostat Down 7.0","Mammut Relax Down Bag 0C","Stormberg Flekkefjord trekking poles","Eagle Products mini burner","Sea to Summit Frontier UL Collapsible Kettle","Camping mug","Dawn Deer titanium utensil set","Straw water filter","Ultralight trowel","Staal Polarlys 500","Garmin Alpha 200 Plus","Compass","Biltema first-aid kit","Knives","Power bank","Fire-starting kit","Tear-Aid Repair Kit Type A","Mosquito repellent","Thermacell mosquito repeller","Camp shoes","Inflatable pillow","Down jacket","Quick-dry towel and wet wipes","Spice kit","Wool base layers and socks"]},
  {k:"bike",place:"weather.finnemarka",t:"Bike and hammock trip",d:"E-bike with panniers, overnight in the forest",items:["Guideline Stoked 9′ #5","Shimano STC AX Multi Length","Shimano Nasci FC 2500","DUO Spearhead Ryuki × 6","Fluorocarbon","Tapered leaders","RIO Powerflex tippet 4X","RIO Powerflex tippet 5X","Guideline Forceps Trout","Rapala wading net","Guideline Laxa waders","Pool 12 Enduo wading boots","Newline Blaze sport glasses","Lawson mosquito hat","Jacket","Vaude Aqua Back Plus pannier set","Dry bags","Grand Trunk Skeeter Beeter XT","Grand Trunk 360 ThermaQuilt","Grand Trunk Trunk Straps","Mammut Relax Down Bag 0C","Eagle Products mini burner","Sea to Summit Frontier UL Collapsible Kettle","Bialetti Moka Express","Camping mug","Stanley Adventure frying pan set","Dawn Deer titanium utensil set","Straw water filter","Ultralight trowel","Eagle Products camp chair","Staal Polarlys 500","Garmin Alpha 200 Plus","Biltema first-aid kit","Knives","Power bank","Fire-starting kit","Mosquito repellent","Tarp","Thermacell mosquito repeller","Camp shoes","Inflatable pillow","Down jacket","Thermos","Camp lantern","Quick-dry towel and wet wipes","Spice kit","Wool base layers and socks"]}
 ];
+const FOOD=[
+ {n:"Coffee beans",per:60,unit:"g",g:60},
+ {n:"Real Turmat",per:1,unit:"pack",g:140,est:1},
+ {n:"Chocolate",per:1,unit:"bar",g:100,est:1},
+ {n:"Snacks",per:1,unit:"bag",g:150,est:1}
+];
+let foodDays=1,foodDone={};
+try{foodDays=Math.max(1,parseInt(localStorage.getItem("gearlist-fooddays-v1"))||1);foodDone=JSON.parse(localStorage.getItem("gearlist-fooddone-v1")||"{}")||{}}catch(e){}
+const saveFood=()=>{try{localStorage.setItem("gearlist-fooddays-v1",foodDays);localStorage.setItem("gearlist-fooddone-v1",JSON.stringify(foodDone))}catch(e){}};
+const foodGrams=()=>FOOD.reduce((a,f)=>a+f.g*foodDays,0);
+const renderFood=()=>{const el=document.getElementById("food");if(!el)return;
+ el.innerHTML=`<div class="fh"><h3>Food</h3><div class="days"><button type="button" data-d="-1" aria-label="One day less">−</button><b>${foodDays} ${foodDays===1?"day":"days"}</b><button type="button" data-d="1" aria-label="One day more">+</button></div></div><ul>${FOOD.map(f=>{const q=f.per*foodDays;const lbl=f.unit==="g"?`${q} g`:`${q} ${f.unit}${q>1&&f.unit!=="g"?"s":""}`;return `<li class="${foodDone[f.n]?"done":""}" data-f="${esc(f.n)}"><span>${esc(f.n)}</span><span>${lbl} · ${f.est?"≈ ":""}${kg(f.g*foodDays)} kg</span></li>`}).join("")}</ul><p class="ft">Per day: 60 g coffee beans, 1 Real Turmat, some chocolate and snacks. Food ≈ ${kg(foodGrams())} kg in total. Tap an item to mark it packed.</p>`};
+document.addEventListener("click",e=>{const el=document.getElementById("food");if(!el||!el.contains(e.target))return;
+ const b=e.target.closest("button[data-d]");if(b){foodDays=Math.min(14,Math.max(1,foodDays+Number(b.dataset.d)));saveFood();render();return}
+ const li=e.target.closest("li[data-f]");if(li){const k=li.dataset.f;if(foodDone[k])delete foodDone[k];else foodDone[k]=1;saveFood();render()}});
 const kg=g=>(g/1000).toLocaleString("nb-NO",{minimumFractionDigits:1,maximumFractionDigits:1});
 const kr=n=>n.toLocaleString("nb-NO");
 const BKEY="gearlist-bought-v1";
@@ -522,7 +550,8 @@ const render=()=>{
   document.getElementById("tPacked").textContent=done;
   document.getElementById("tKg").textContent=kg(grams);
   document.getElementById("tBudget").textContent=kr(budget);
-  document.getElementById("wKg").textContent=`≈ ${kg(grams)} kg`;
+  document.getElementById("wKg").textContent=`≈ ${kg(grams)} kg + food ${kg(foodGrams())} kg`;
+  renderFood();
   document.getElementById("wBar").style.width=Math.min(100,grams/15000*100)+"%";
   document.getElementById("wNote").textContent=grams>15000?"Heavy: over 15 kg":"Scale: 15 kg";
   document.getElementById("bPacked").textContent=done;
