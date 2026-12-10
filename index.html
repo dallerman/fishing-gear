@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fishing Gear List</title>
-<meta name="claude:search" content="A personal fly fishing and camping gear inventory with rod setups, lures, wading gear, camping kit, tackle and planned upgrades. Items can be ticked off as packed, searched and filtered by category. Deep river-green page with drawn rods, reels and minnow lures, like a tackle-shop rod rack and packing list, with line icons beside each item, a strip of photos of the gear, one-click trip presets, packed weight, a budget for planned purchases and a Bought button that moves an item into the gear list.">
+<meta name="claude:search" content="A personal fly fishing and camping gear inventory with rod setups, lures, wading gear, camping kit, tackle and planned upgrades. Items can be ticked off as packed, searched and filtered by category. Deep river-green page with drawn rods, reels and minnow lures, like a tackle-shop rod rack and packing list, with line icons beside each item, a strip of photos of the gear, one-click trip presets, packed weight, a budget for planned purchases, a Bought button that moves an item into the gear list, and a three-day weather forecast for two fishing spots.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -132,6 +132,29 @@ h2{font-size:clamp(26px,3vw,32px);margin-bottom:12px}
  </defs>
 </svg>
 
+
+<style>
+.wx{background:var(--deep);border-bottom:1px solid var(--line)}
+.wxhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;margin-bottom:14px}
+.wxhead p{margin:0;color:var(--mute);font-size:14px}
+.wxgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.wxgrid{grid-template-columns:minmax(0,1fr)}}
+.wxcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.wxcard h3{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:0 0 10px}
+.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.day{background:var(--deep);border-radius:10px;padding:10px;text-align:center}
+.day .dn{font-weight:600;font-size:14px;color:var(--mute)}
+.day svg.sym{width:52px;height:52px;display:block;margin:4px auto}
+.day .t{font:700 24px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.day .t small{font-size:16px;color:var(--mute);font-weight:600}
+.day .m{font-size:13px;color:var(--mute);margin-top:6px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.day .m span{white-space:nowrap}
+.arr{display:inline-block;width:12px;height:12px;vertical-align:-1px}
+</style>
+<section class="band wx"><div class="wrap">
+  <div class="wxhead"><h2 style="margin:0">Weather, next 3 days</h2><p id="wxNote">Loading forecast…</p></div>
+  <div class="wxgrid" id="wx"></div>
+</div></section>
 <style>
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}
 .tools input{font:inherit;font-size:16px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;flex:1 1 220px}
@@ -442,6 +465,48 @@ document.getElementById("presets").addEventListener("click",e=>{const b=e.target
 document.getElementById("q").addEventListener("input",e=>{query=e.target.value;render()});
 document.getElementById("reset").addEventListener("click",()=>{packed={};activePreset="";save();render()});
 renderChips();render();
+
+// ---- Weather ----
+const WX_PLACES=[{id:"weather.drammenselva_amot",name:"Drammenselva, Åmot"},{id:"weather.finnemarka",name:"Finnemarka"}];
+// Snapshot from Home Assistant (Met.no), used when live data is not available.
+const WX_SNAPSHOT={at:"2026-12-10T19:25:00+01:00",data:{
+"weather.drammenselva_amot":[{datetime:"2026-12-10T11:00:00+00:00",condition:"partlycloudy",temperature:-7.4,templow:-9.6,precipitation:0,wind_speed:9.4,wind_bearing:155},{datetime:"2026-12-11T11:00:00+00:00",condition:"partlycloudy",temperature:-6.1,templow:-11.2,precipitation:0,wind_speed:5.4,wind_bearing:86},{datetime:"2026-12-12T11:00:00+00:00",condition:"partlycloudy",temperature:-8.3,templow:-12.7,precipitation:0,wind_speed:3.2,wind_bearing:77}],
+"weather.finnemarka":[{datetime:"2026-12-10T11:00:00+00:00",condition:"clear-night",temperature:-0.7,templow:-1.6,precipitation:0,wind_speed:12.2,wind_bearing:249},{datetime:"2026-12-11T11:00:00+00:00",condition:"partlycloudy",temperature:0.7,templow:-4.8,precipitation:0,wind_speed:18.4,wind_bearing:348},{datetime:"2026-12-12T11:00:00+00:00",condition:"partlycloudy",temperature:-3.9,templow:-8,precipitation:0,wind_speed:7.6,wind_bearing:354}]}};
+const SUN='<circle cx="26" cy="22" r="9" fill="#e7b53c"/><g stroke="#e7b53c" stroke-width="2.5" stroke-linecap="round"><path d="M26 6v4M26 34v4M10 22h4M38 22h4M14.7 10.7l2.8 2.8M34.5 30.5l2.8 2.8M14.7 33.3l2.8-2.8M34.5 13.5l2.8-2.8"/></g>';
+const MOON='<path d="M30 9a12 12 0 1 0 9 19A10 10 0 0 1 30 9z" fill="#c9d6ff"/>';
+const CLOUD=(c,y)=>`<path d="M14 ${38+y}h24a8 8 0 0 0 0-16 11 11 0 0 0-21-2 7 7 0 0 0-3 18z" fill="${c}"/>`;
+const DROPS='<g stroke="#8fd0c0" stroke-width="2.5" stroke-linecap="round"><path d="M18 42l-2 6M26 42l-2 6M34 42l-2 6"/></g>';
+const FLAKES='<g fill="#e8f0ea"><circle cx="17" cy="45" r="2"/><circle cx="26" cy="47" r="2"/><circle cx="35" cy="45" r="2"/></g>';
+const symFor=c=>{const p={
+ "sunny":SUN,"clear-night":MOON,
+ "partlycloudy":SUN+CLOUD("#a9c2b8",4),"cloudy":CLOUD("#a9c2b8",-2),"fog":CLOUD("#7f978e",-2)+'<path d="M10 44h32M14 49h24" stroke="#7f978e" stroke-width="2.5" stroke-linecap="round"/>',
+ "rainy":CLOUD("#a9c2b8",-6)+DROPS,"pouring":CLOUD("#7f978e",-6)+DROPS,"snowy":CLOUD("#a9c2b8",-6)+FLAKES,"snowy-rainy":CLOUD("#a9c2b8",-6)+DROPS,
+ "lightning":CLOUD("#7f978e",-6)+'<path d="M27 36l-5 8h5l-3 8 8-11h-5l3-5z" fill="#e7b53c"/>',"lightning-rainy":CLOUD("#7f978e",-6)+'<path d="M27 36l-5 8h5l-3 8 8-11h-5l3-5z" fill="#e7b53c"/>',
+ "windy":'<path d="M8 20h24a5 5 0 1 0-5-5M8 28h32a5 5 0 1 1-5 5M8 36h18" fill="none" stroke="#a9c2b8" stroke-width="2.5" stroke-linecap="round"/>',
+ "windy-variant":CLOUD("#a9c2b8",-2),"hail":CLOUD("#a9c2b8",-6)+FLAKES,"exceptional":SUN}[c]||CLOUD("#a9c2b8",-2);
+ return `<svg class="sym" viewBox="0 0 52 54" aria-hidden="true">${p}</svg>`};
+const COND={"sunny":"Sunny","clear-night":"Clear","partlycloudy":"Partly cloudy","cloudy":"Cloudy","fog":"Fog","rainy":"Rain","pouring":"Heavy rain","snowy":"Snow","snowy-rainy":"Sleet","lightning":"Thunder","lightning-rainy":"Thunder and rain","windy":"Windy","windy-variant":"Windy","hail":"Hail","exceptional":"Severe"};
+const dayName=(iso)=>{const d=new Date(iso),n=new Date();if(d.toDateString()===n.toDateString())return "Today";return d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric"})};
+const ms=k=>(Number(k||0)/3.6).toFixed(0);
+const fmt=n=>Math.round(Number(n));
+const renderWx=(data,note)=>{
+  document.getElementById("wx").innerHTML=WX_PLACES.map(pl=>{const f=(data[pl.id]||[]).slice(0,3);
+    return `<div class="wxcard"><h3>${esc(pl.name)}</h3><div class="days">${f.map((d,i)=>`<div class="day" title="${esc(COND[d.condition]||d.condition)}"><div class="dn">${esc(dayName(d.datetime))}</div>${symFor(d.condition)}<div class="t">${fmt(d.temperature)}° <small>${fmt(d.templow)}°</small></div><div class="m"><span>${Number(d.precipitation||0).toLocaleString("nb-NO")} mm</span><span><svg class="arr" viewBox="0 0 12 12" style="transform:rotate(${(Number(d.wind_bearing)||0)+180}deg)"><path d="M6 1l4 9-4-2-4 2z" fill="#a9c2b8"/></svg> ${ms(d.wind_speed)} m/s</span></div></div>`).join("")||'<p class="sub">No forecast available.</p>'}</div></div>`}).join("");
+  document.getElementById("wxNote").textContent=note;
+};
+const wxStamp=d=>d.toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+renderWx(WX_SNAPSHOT.data,`Snapshot from ${wxStamp(new Date(WX_SNAPSHOT.at))}. Live in Home Assistant. Source: Met.no`);
+(async()=>{
+  try{
+    const host=window.parent&&window.parent!==window?window.parent.document.querySelector("home-assistant"):null;
+    const hass=host&&host.hass;
+    if(!hass||!hass.connection)return;
+    const r=await hass.connection.sendMessagePromise({type:"call_service",domain:"weather",service:"get_forecasts",service_data:{type:"daily"},target:{entity_id:WX_PLACES.map(p=>p.id)},return_response:true});
+    const resp=r&&r.response;if(!resp)return;
+    const data={};WX_PLACES.forEach(p=>{data[p.id]=(resp[p.id]&&resp[p.id].forecast)||[]});
+    renderWx(data,`Live from Home Assistant, ${wxStamp(new Date())}. Source: Met.no`);
+  }catch(e){}
+})();
 }
 </script>
 </body>
