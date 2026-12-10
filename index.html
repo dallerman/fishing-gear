@@ -190,7 +190,25 @@ h2{font-size:clamp(26px,3vw,32px);margin-bottom:12px}
 #tripWx .wxcard{margin-top:16px}
 #tripWx .sunline{color:var(--mute);font-size:14px;margin-top:8px}
 </style>
+<style>
+.find{margin:0 0 28px;padding:16px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+#findForm{display:flex;gap:8px}
+#findQ{flex:1;min-width:0;font:16px Barlow,sans-serif;padding:0 12px;min-height:40px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.2);color:inherit}
+#findHits{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#findHits button{font:14px Barlow,sans-serif;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;cursor:pointer;text-align:left}
+#findHits button small{opacity:.65;margin-left:4px}
+#findOut .wxgrid{margin-top:14px}
+#findOut .st{display:flex;justify-content:space-between;gap:1em;padding:.25em 0;border-top:1px solid rgba(128,128,128,.2)}
+#findOut .msg{opacity:.75;margin-top:10px}
+</style>
 <section class="band wx" data-tab="weather"><div class="wrap">
+  <div class="find" id="find">
+    <h2 style="margin:0 0 6px">Find a place</h2>
+    <p class="sub" style="margin:0 0 12px">Search for a lake, river or place in Norway to see the weather and the nearest NVE water stations.</p>
+    <form id="findForm" autocomplete="off"><input id="findQ" type="search" placeholder="E.g. Atna, Vinstra, Femunden" aria-label="Place name"><button type="submit" class="bbtn">Search</button></form>
+    <div id="findHits"></div>
+    <div id="findOut"></div>
+  </div>
   <div class="wxhead"><h2 style="margin:0">Weather, next 3 days</h2><p id="wxNote">Loading forecast…</p></div>
   <div class="wxgrid" id="wx"></div>
   <h2 style="margin:28px 0 12px">Daylight and golden hour</h2>
@@ -596,7 +614,7 @@ showTab(location.hash.slice(1));
 renderChips();render();
 
 // ---- Weather ----
-const getHass=()=>{try{const host=window.parent&&window.parent!==window?window.parent.document.querySelector("home-assistant"):null;return host&&host.hass||null}catch(e){return null}};
+const getHass=()=>{if(window.__hassTest)return window.__hassTest;try{const host=window.parent&&window.parent!==window?window.parent.document.querySelector("home-assistant"):null;return host&&host.hass||null}catch(e){return null}};
 const COORD={"weather.drammenselva_amot":[59.89,9.91],"weather.finnemarka":[59.82,10.05],"weather.atnsjoen":[61.875,10.177]};
 const RAD=Math.PI/180;
 const sunPair=(day,lat,lon,alt)=>{
@@ -692,6 +710,66 @@ renderWx(WX_SNAPSHOT.data,`Snapshot from ${wxStamp(new Date(WX_SNAPSHOT.at))}. L
     renderWx(data,`Live from Home Assistant, ${wxStamp(new Date())}. Source: Met.no`);
   }catch(e){}
 })();
+
+/* ---- Find a place: Kartverket + Met.no + NVE via Home Assistant rest_command ---- */
+const FIND={hass:null};
+const callRest=async(svc,data)=>{const h=getHass();if(!h)throw new Error("nohass");
+  const r=await h.connection.sendMessagePromise({type:"call_service",domain:"rest_command",service:svc,service_data:data,return_response:true});
+  const res=r&&r.response?r.response:r;if(!res||res.status>=400)throw new Error("http "+(res&&res.status));return res.content};
+const metToHa=c=>{c=String(c||"").replace(/_(day|night|polartwilight)$/,"");
+  if(/thunder/.test(c))return "lightning-rainy";if(/sleet/.test(c))return "snowy-rainy";if(/snow/.test(c))return "snowy";
+  if(/heavyrain/.test(c))return "pouring";if(/rain/.test(c))return "rainy";if(c==="fog")return "fog";
+  if(c==="clearsky")return "sunny";if(c==="fair"||c==="partlycloudy")return "partlycloudy";return "cloudy"};
+const dist=(a,b,c,d)=>{const R=6371,x=(c-a)*RAD,y=(d-b)*RAD,q=Math.sin(x/2)**2+Math.cos(a*RAD)*Math.cos(c*RAD)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(q))};
+const getStations=async()=>{
+  try{const c=JSON.parse(localStorage.getItem("gearlist-nvestations-v1")||"null");if(c&&Date.now()-c.t<7*864e5&&c.s.length)return c.s}catch(e){}
+  const j=await callRest("nve_hydapi",{path:"Stations?Active=1"});
+  const s=(j.data||[]).filter(x=>x.latitude&&(x.seriesList||[]).some(p=>p.parameter===1001||p.parameter===1000))
+    .map(x=>[x.stationId,x.stationName,+x.latitude,+x.longitude,x.riverName||""]);
+  try{localStorage.setItem("gearlist-nvestations-v1",JSON.stringify({t:Date.now(),s}))}catch(e){}
+  return s};
+const findForecast=async(lat,lon,name)=>{
+  const j=await callRest("met_forecast",{lat:lat.toFixed(4),lon:lon.toFixed(4)});
+  const days={};(j.properties&&j.properties.timeseries||[]).forEach(t=>{const d=new Date(t.time),k=d.toDateString();
+    const i=t.data.instant.details,n1=t.data.next_1_hours,n6=t.data.next_6_hours;
+    const o=days[k]||(days[k]={d,hi:-99,lo:99,pr:0,w:0,sym:null,h:99});
+    o.hi=Math.max(o.hi,i.air_temperature);o.lo=Math.min(o.lo,i.air_temperature);o.w=Math.max(o.w,i.wind_speed||0);
+    const ts=d.getTime(),per=n1?[n1,36e5]:n6?[n6,216e5]:null;if(per&&ts>=(o.until||0)){o.pr+=per[0].details.precipitation_amount||0;o.until=ts+per[1]}
+    const sym=(n1||n6||t.data.next_12_hours||{}).summary;const dh=Math.abs(d.getHours()-13);if(sym&&dh<o.h){o.h=dh;o.sym=sym.symbol_code}});
+  const f=Object.values(days).slice(0,3);
+  const sun=[0,1,2].map(o=>{const d=new Date();d.setDate(d.getDate()+o);d.setHours(12,0,0,0);return sunPair(d,lat,lon,-0.833)});
+  return `<div class="wxcard"><h3>Weather at ${esc(name)}</h3><div class="days">${f.map((d,k)=>`<div class="day" title="${esc(COND[metToHa(d.sym)]||"")}"><div class="dn">${esc(dayName(d.d.toISOString()))}</div>${symFor(metToHa(d.sym))}<div class="t">${fmt(d.hi)}° <small>${fmt(d.lo)}°</small></div><div class="m"><span>${d.pr.toLocaleString("nb-NO",{maximumFractionDigits:1})} mm</span><span>${Math.round(d.w)} m/s</span></div><div class="m"><span>${sun[k].rise?hm(sun[k].rise)+"–"+hm(sun[k].set):(sun[k].none?"Polar night":"Midnight sun")}</span></div></div>`).join("")}</div><p class="foot" style="margin-top:8px">Met.no · max wind and total precipitation per day, sunrise–sunset</p></div>`};
+const findWater=async(lat,lon)=>{
+  const st=(await getStations()).map(x=>({x,k:dist(lat,lon,x[2],x[3])})).sort((a,b)=>a.k-b.k).slice(0,3);
+  const cards=await Promise.all(st.map(async({x,k})=>{let rows="",when="";
+    try{const j=await callRest("nve_hydapi",{path:`Observations?StationId=${x[0]}&Parameter=1000,1001,1003&ResolutionTime=0`});
+      const v=p=>{const s=(j.data||[]).find(d=>d.parameter===p);const o=s&&s.observations&&s.observations[s.observations.length-1];if(o&&o.time&&(!when||o.time>when))when=o.time;return o&&o.value!=null?o.value:null};
+      const q=v(1001),lv=v(1000),tp=v(1003);
+      rows=(q!=null?`<b class="big">${q.toLocaleString("nb-NO",{maximumFractionDigits:q<10?1:0})} m³/s</b>`:"")+(lv!=null?`<div class="st"><span>Water level</span><b>${lv.toFixed(2)} m</b></div>`:"")+(tp!=null?`<div class="st"><span>Water temperature</span><b>${tp.toFixed(1)} °C</b></div>`:"");
+      if(!rows)rows='<p class="msg">No recent readings.</p>'}catch(e){rows='<p class="msg">Could not fetch readings.</p>'}
+    return `<div class="wxcard"><h3>${esc(x[1])}</h3><p>${esc(x[4]||"")}${x[4]?" · ":""}${k<10?k.toFixed(1):Math.round(k)} km away</p>${rows}<p style="opacity:.7;font-size:.85em">NVE ${esc(x[0])}${when?" · "+new Date(when).toLocaleString("en-GB",{weekday:"short",hour:"2-digit",minute:"2-digit"}):""}</p></div>`}));
+  return `<h3 style="margin:18px 0 0">Nearest water stations</h3><div class="wxgrid">${cards.join("")}</div>`};
+const findPick=async(lat,lon,name)=>{const out=document.getElementById("findOut");
+  out.innerHTML=`<p class="msg">Loading ${esc(name)}…</p>`;
+  let w="",wa="";
+  await Promise.all([findForecast(lat,lon,name).then(h=>w=`<div class="wxgrid">${h}</div>`).catch(()=>w='<p class="msg">Could not fetch the forecast.</p>'),
+    findWater(lat,lon).then(h=>wa=h).catch(()=>wa='<p class="msg">Could not fetch NVE stations.</p>')]);
+  out.innerHTML=w+wa;
+  try{localStorage.setItem("gearlist-findlast-v1",JSON.stringify({lat,lon,name}))}catch(e){}};
+document.getElementById("findForm").addEventListener("submit",async e=>{e.preventDefault();
+  const q=document.getElementById("findQ").value.trim(),hits=document.getElementById("findHits");if(!q)return;
+  if(!getHass()){hits.innerHTML='<p class="msg">Place search works when the page is opened in Home Assistant.</p>';return}
+  hits.innerHTML='<p class="msg">Searching…</p>';
+  try{const j=await callRest("stedsnavn",{q});
+    const n=(j.navn||[]).filter(x=>x.representasjonspunkt).slice(0,8);
+    if(!n.length){hits.innerHTML='<p class="msg">No places found.</p>';return}
+    hits.innerHTML=n.map((x,i)=>{const nm=(x.skrivemåte||x.stedsnavn&&x.stedsnavn[0]&&x.stedsnavn[0].skrivemåte||q),k=(x.kommuner||[])[0];
+      return `<button type="button" data-i="${i}" data-lat="${x.representasjonspunkt.nord}" data-lon="${x.representasjonspunkt.øst}" data-n="${esc(nm)}">${esc(nm)}<small>${esc(x.navneobjekttype||"")}${k?", "+esc(k.kommunenavn):""}</small></button>`}).join("");
+    if(n.length===1)hits.querySelector("button").click()}catch(err){console.warn(err);hits.innerHTML='<p class="msg">Search failed. Is the rest_command set up in Home Assistant?</p>'}});
+document.getElementById("findHits").addEventListener("click",e=>{const b=e.target.closest("button[data-lat]");if(!b)return;
+  document.querySelectorAll("#findHits button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  findPick(+b.dataset.lat,+b.dataset.lon,b.dataset.n)});
+try{const l=JSON.parse(localStorage.getItem("gearlist-findlast-v1")||"null");if(l){let tries=0;const t=setInterval(()=>{if(getHass()){clearInterval(t);findPick(l.lat,l.lon,l.name)}else if(++tries>20)clearInterval(t)},500)}}catch(e){}
 }
 </script>
 </body>
