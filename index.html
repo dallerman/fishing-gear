@@ -218,6 +218,7 @@ const cats=[
     ["Jacket","Outer shell for rain and wind"]]},
   {c:"Navigation & safety",items:[
     ["Garmin Alpha 200 Plus","Handheld GPS with inReach satellite messaging and SOS"],
+    ["Compass","Backup when the GPS battery runs out"],
     ["Biltema first-aid kit","Førstehjelpsskrin"],
     ["Knives",""],
     ["Power bank",""],
@@ -295,7 +296,7 @@ const cats=[
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ICONS=[
-  [/first-aid|førstehjelp/i,"aid"],[/garmin|gps/i,"gps"],[/bike|pannier/i,"bike"],[/headlamp|polarlys|lantern/i,"light"],
+  [/first-aid|førstehjelp/i,"aid"],[/garmin|gps|compass/i,"gps"],[/bike|pannier/i,"bike"],[/headlamp|polarlys|lantern/i,"light"],
   [/burner|kettle|mug|bialetti|pan set|utensil|filter|trowel|thermos|spice/i,"cook"],[/sleeping bag|down bag/i,"sleep"],[/\bmat\b|aerostat|chair|pillow/i,"sleep"],
   [/hammock|skeeter|thermaquilt|trunk straps|ticket to the moon/i,"hammock"],[/tent|packraft|tarp/i,"tent"],
   [/stratos|backpack|dry bag|vest/i,"pack"],[/glasses/i,"glasses"],[/boot|shoes/i,"boot"],[/wader|belt|jacket|hat|wool/i,"wader"],
@@ -313,7 +314,7 @@ const W={
 "Lawson Explorer G4":[160,true],"Shimano STC AX Multi Length":[150,true],"Shimano Nasci FC 2500":[240,true],"DUO Spearhead Ryuki × 6":[50,true],
 "Guideline Laxa waders":[1100,true],"Pool 12 Enduo wading boots":[1300,true],"Lawson fly vest":[450,true],"O'Pros wading belt":[100,true],
 "Newline Blaze sport glasses":[30,true],"Lamar clip-on polarized glasses":[15,true],"Lawson mosquito hat":[80,true],"Jacket":[500,true],
-"Garmin Alpha 200 Plus":[280,false],"Biltema first-aid kit":[200,true],"Knives":[150,true],"Power bank":[300,true],"Mosquito repellent":[100,true],
+"Garmin Alpha 200 Plus":[280,false],"Compass":[40,true],"Biltema first-aid kit":[200,true],"Knives":[150,true],"Power bank":[300,true],"Mosquito repellent":[100,true],
 "Tear-Aid Repair Kit Type A":[20,true],"Measuring tape":[30,true],"Fire-starting kit":[60,true],
 "Vaude Aqua Back Plus pannier set":[2120,false],
 "Rapala wading net":[450,true],"Dr Slick magnetic net keeper":[60,true],
@@ -336,7 +337,7 @@ const P={
 const PRESETS=[
  {k:"evening",t:"Evening on Drammenselva",d:"Fly fishing at Åmot, wading to dusk",items:["Guideline Stoked 9′ #5","Vision Rivermaniac #4","Guideline Laxa waders","Pool 12 Enduo wading boots","Lawson fly vest","O'Pros wading belt","Newline Blaze sport glasses","Lamar clip-on polarized glasses","Lawson mosquito hat","Jacket","Rapala wading net","Dr Slick magnetic net keeper","RIO Powerflex tippet 4X","RIO Powerflex tippet 5X","RIO Powerflex tippet 6X","Tapered leaders","Strike indicators","Split shot","Retractor","Orvis Flip Focal","Scientific Anglers Switch tippet holder","Guideline Forceps Trout","Tiemco Shimazaki Dry-Shake","Loon Aquel","Staal Polarlys 500","Mosquito repellent","Knives"]},
  {k:"ryuki",t:"Ryuki day",d:"Spinning from the bank, light kit",items:["Shimano STC AX Multi Length","Shimano Nasci FC 2500","DUO Spearhead Ryuki × 6","Fluorocarbon","Newline Blaze sport glasses","Rapala wading net","Dr Slick magnetic net keeper","Guideline Forceps Trout","Measuring tape","Knives","Jacket","Biltema first-aid kit","Power bank"]},
- {k:"mountain",t:"Overnight in the mountains",d:"On foot, sleeping on the ground",items:["Vision Rivermaniac #4","Shimano STC AX Multi Length","Shimano Nasci FC 2500","DUO Spearhead Ryuki × 6","Fluorocarbon","RIO Powerflex tippet 5X","RIO Powerflex tippet 6X","Tapered leaders","Guideline Forceps Trout","Tiemco Shimazaki Dry-Shake","Rapala wading net","Newline Blaze sport glasses","Lawson mosquito hat","Jacket","Osprey Stratos 44","Dry bags","Mountain Equipment Aerostat Down 7.0","Mammut Relax Down Bag 0C","Stormberg Flekkefjord trekking poles","Eagle Products mini burner","Sea to Summit Frontier UL Collapsible Kettle","Camping mug","Dawn Deer titanium utensil set","Straw water filter","Ultralight trowel","Staal Polarlys 500","Garmin Alpha 200 Plus","Biltema first-aid kit","Knives","Power bank","Fire-starting kit","Tear-Aid Repair Kit Type A","Mosquito repellent","Thermacell mosquito repeller","Camp shoes","Inflatable pillow","Down jacket","Quick-dry towel and wet wipes","Spice kit","Wool base layers and socks"]},
+ {k:"mountain",t:"Overnight in the mountains",d:"On foot, sleeping on the ground",items:["Vision Rivermaniac #4","Shimano STC AX Multi Length","Shimano Nasci FC 2500","DUO Spearhead Ryuki × 6","Fluorocarbon","RIO Powerflex tippet 5X","RIO Powerflex tippet 6X","Tapered leaders","Guideline Forceps Trout","Tiemco Shimazaki Dry-Shake","Rapala wading net","Newline Blaze sport glasses","Lawson mosquito hat","Jacket","Osprey Stratos 44","Dry bags","Mountain Equipment Aerostat Down 7.0","Mammut Relax Down Bag 0C","Stormberg Flekkefjord trekking poles","Eagle Products mini burner","Sea to Summit Frontier UL Collapsible Kettle","Camping mug","Dawn Deer titanium utensil set","Straw water filter","Ultralight trowel","Staal Polarlys 500","Garmin Alpha 200 Plus","Compass","Biltema first-aid kit","Knives","Power bank","Fire-starting kit","Tear-Aid Repair Kit Type A","Mosquito repellent","Thermacell mosquito repeller","Camp shoes","Inflatable pillow","Down jacket","Quick-dry towel and wet wipes","Spice kit","Wool base layers and socks"]},
  {k:"bike",t:"Bike and hammock trip",d:"E-bike with panniers, overnight in the forest",items:["Guideline Stoked 9′ #5","Shimano STC AX Multi Length","Shimano Nasci FC 2500","DUO Spearhead Ryuki × 6","Fluorocarbon","Tapered leaders","RIO Powerflex tippet 4X","RIO Powerflex tippet 5X","Guideline Forceps Trout","Rapala wading net","Guideline Laxa waders","Pool 12 Enduo wading boots","Newline Blaze sport glasses","Lawson mosquito hat","Jacket","Vaude Aqua Back Plus pannier set","Dry bags","Grand Trunk Skeeter Beeter XT","Grand Trunk 360 ThermaQuilt","Grand Trunk Trunk Straps","Mammut Relax Down Bag 0C","Eagle Products mini burner","Sea to Summit Frontier UL Collapsible Kettle","Bialetti Moka Express","Camping mug","Stanley Adventure frying pan set","Dawn Deer titanium utensil set","Straw water filter","Ultralight trowel","Eagle Products camp chair","Staal Polarlys 500","Garmin Alpha 200 Plus","Biltema first-aid kit","Knives","Power bank","Fire-starting kit","Mosquito repellent","Tarp","Thermacell mosquito repeller","Camp shoes","Inflatable pillow","Down jacket","Thermos","Camp lantern","Quick-dry towel and wet wipes","Spice kit","Wool base layers and socks"]}
 ];
 const kg=g=>(g/1000).toLocaleString("nb-NO",{minimumFractionDigits:1,maximumFractionDigits:1});
