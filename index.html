@@ -583,8 +583,13 @@ const renderSun=()=>{
 };
 const renderWater=hass=>{
   const el=document.getElementById("water");
-  const st=hass&&hass.states?Object.values(hass.states).find(x=>/drammenselva/i.test(x.entity_id)&&/vannf|discharge|flow|vannstand|level/i.test(x.entity_id)):null;
-  if(st){el.innerHTML=`<h3>${esc(st.attributes.friendly_name||st.entity_id)}</h3><b class="big">${esc(st.state)} ${esc(st.attributes.unit_of_measurement||"")}</b><p>Live from Home Assistant.</p>`;return}
+  const S=hass&&hass.states||{};
+  const g=id=>{const s=S[id];return s&&!/unknown|unavailable/.test(s.state)?s:null};
+  const q=g("sensor.drammenselva_vannforing"),lv=g("sensor.drammenselva_vannstand"),tp=g("sensor.drammenselva_vanntemperatur"),dv=g("sensor.dovikfoss_vannforing");
+  if(q||lv||tp||dv){
+    const row=(lbl,s,u)=>s?`<div style="display:flex;justify-content:space-between;gap:1em;padding:.25em 0;border-top:1px solid rgba(128,128,128,.2)"><span>${lbl}</span><b>${esc(s.state)} ${u}</b></div>`:"";
+    const t=[q,lv,tp,dv].filter(Boolean).map(s=>new Date(s.last_updated)).sort((a,b)=>b-a)[0];
+    el.innerHTML=`<h3>Drammenselva</h3>${q?`<b class="big">${esc(q.state)} m³/s</b>`:""}<p>Flow at Mjøndalen bru</p>${row("Water level",lv,"m")}${row("Water temperature",tp,"°C")}${row("Døvikfoss, past the dam",dv,"m³/s")}<p style="opacity:.7;font-size:.85em">NVE, updated ${t?t.toLocaleTimeString("no-NO",{hour:"2-digit",minute:"2-digit"}):""} · <a href="https://sildre.nve.no/" target="_blank" rel="noopener">Sildre</a></p>`;return}
   el.innerHTML=`<h3>Water level and flow</h3><p>Not connected yet. NVE publishes live flow for the measuring stations on Drammenselva. Once a sensor for it is set up in Home Assistant, it shows here automatically.</p><p><a href="https://sildre.nve.no/" target="_blank" rel="noopener">Open NVE Sildre to see current flow</a></p>`;
 };
 const renderTripWx=()=>{
