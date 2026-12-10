@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fishing Gear List</title>
-<meta name="claude:search" content="A personal fly fishing and camping gear inventory with rod setups, lures, wading gear, camping kit, tackle and planned upgrades. Items can be ticked off as packed, searched and filtered by category. Deep river-green page with drawn rods, reels and minnow lures, like a tackle-shop rod rack and packing list, with line icons beside each item, a strip of photos of the gear, one-click trip presets, packed weight, a budget for planned purchases, a Bought button that moves an item into the gear list, and a three-day weather forecast for two fishing spots.">
+<meta name="claude:search" content="A personal fly fishing and camping gear inventory with rod setups, lures, wading gear, camping kit, tackle and planned upgrades. Items can be ticked off as packed, searched and filtered by category. Deep river-green page with drawn rods, reels and minnow lures, like a tackle-shop rod rack and packing list, with line icons beside each item, a strip of photos of the gear, one-click trip presets, packed weight, a budget for planned purchases, a Bought button that moves an item into the gear list, and a three-day weather forecast, sunrise, sunset and golden hour for two fishing spots, arranged in tabs for trip, weather, gear and shopping.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -21,6 +21,7 @@ body{font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -49,6 +50,20 @@ h1{font-size:clamp(36px,6vw,52px)}
 </div></header>
 
 <style>
+.tabs{position:sticky;top:0;z-index:20;background:var(--deep);border-bottom:1px solid var(--line);padding:8px max(5vw,16px)}
+.tabs .wrap{display:flex;gap:6px;overflow-x:auto}
+.tab{font:600 16px Barlow,sans-serif;color:var(--mute);background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;min-height:44px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center}
+.tab[aria-current=page]{color:var(--ink);border-bottom-color:var(--pink)}
+.tab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+<nav class="tabs" aria-label="Sections"><div class="wrap">
+  <a class="tab" href="#trip" data-t="trip">Trip</a>
+  <a class="tab" href="#weather" data-t="weather">Weather</a>
+  <a class="tab" href="#gear" data-t="gear">Gear</a>
+  <a class="tab" href="#buy" data-t="buy">To buy</a>
+</div></nav>
+
+<style>
 .trips{background:var(--panel);border-bottom:1px solid var(--line)}
 .presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .preset{font:inherit;text-align:left;background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-height:44px;cursor:pointer}
@@ -62,10 +77,11 @@ h1{font-size:clamp(36px,6vw,52px)}
 .meter{flex:1 1 240px;height:10px;border-radius:99px;background:var(--deep);overflow:hidden}
 .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold),var(--pink));transition:width .3s}
 </style>
-<section class="band trips"><div class="wrap">
+<section class="band trips" data-tab="trip"><div class="wrap">
   <h2>Pack for a trip</h2>
   <p class="sub" style="margin-bottom:14px">Pick a trip to tick off its gear in the list below. Adjust by hand afterwards.</p>
   <div class="presets" id="presets"></div>
+  <div id="tripWx"></div>
   <div class="wbar"><span>Packed weight <strong id="wKg">0 kg</strong></span><div class="meter" aria-hidden="true"><i id="wBar" style="width:0"></i></div><span id="wNote">Scale: 15 kg</span></div>
 </div></section>
 
@@ -81,7 +97,7 @@ svg text{font-family:Barlow,sans-serif;paint-order:stroke;stroke:var(--bg);strok
 .lure p b{color:var(--ink);font-weight:600}
 h2{font-size:clamp(26px,3vw,32px);margin-bottom:12px}
 </style>
-<section class="band rack"><div class="wrap">
+<section class="band rack" data-tab="gear"><div class="wrap">
   <h2>Rod setups</h2>
   <div class="fig"><svg id="rods" role="img" aria-label="Four rod setups drawn to scale with their reels and lines"></svg></div>
   <h2 style="margin-top:28px">DUO Spearhead Ryuki</h2>
@@ -97,7 +113,7 @@ h2{font-size:clamp(26px,3vw,32px);margin-bottom:12px}
 .strip figcaption{padding:10px 12px;font-size:14px;color:var(--mute)}
 .strip figcaption b{color:var(--ink);font-weight:600;display:block}
 </style>
-<section class="band photos"><div class="wrap">
+<section class="band photos" data-tab="gear"><div class="wrap">
   <h2>From the tackle bench</h2>
   <div class="strip" tabindex="0" aria-label="Photos of the gear">
     <figure><img src="img/ryuki-desk.jpg" alt="Six DUO Spearhead Ryuki wobblers laid out on a desk mat" loading="lazy"><figcaption><b>The Ryuki lineup</b>All six wobblers side by side</figcaption></figure>
@@ -150,10 +166,24 @@ h2{font-size:clamp(26px,3vw,32px);margin-bottom:12px}
 .day .m{font-size:13px;color:var(--mute);margin-top:6px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 .day .m span{white-space:nowrap}
 .arr{display:inline-block;width:12px;height:12px;vertical-align:-1px}
+.suntab{width:100%;border-collapse:collapse;font-size:15px}
+.suntab th{text-align:left;color:var(--mute);font-weight:600;font-size:13px;padding:4px 6px}
+.suntab td{padding:6px;border-top:1px solid var(--line);white-space:nowrap}
+.suntab td.g{color:var(--gold);font-weight:600}
+#water p{margin:6px 0 0;color:var(--mute)}
+#water b.big{display:block;font:700 34px/1 "Barlow Condensed",sans-serif;color:var(--ink)}
+#water a{color:var(--teal)}
+#tripWx .wxcard{margin-top:16px}
+#tripWx .sunline{color:var(--mute);font-size:14px;margin-top:8px}
 </style>
-<section class="band wx"><div class="wrap">
+<section class="band wx" data-tab="weather"><div class="wrap">
   <div class="wxhead"><h2 style="margin:0">Weather, next 3 days</h2><p id="wxNote">Loading forecast…</p></div>
   <div class="wxgrid" id="wx"></div>
+  <h2 style="margin:28px 0 12px">Daylight and golden hour</h2>
+  <div class="wxgrid" id="sun"></div>
+  <p class="foot">Sun times are calculated on the page and are accurate to within a few minutes. Golden hour is when the sun is below 6° above the horizon.</p>
+  <h2 style="margin:28px 0 12px">Water in Drammenselva</h2>
+  <div class="wxgrid"><div class="wxcard" id="water"></div></div>
 </div></section>
 <style>
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}
@@ -175,7 +205,14 @@ h2{font-size:clamp(26px,3vw,32px);margin-bottom:12px}
 .hic{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--deep);vertical-align:middle;margin-right:8px}
 .hic svg{width:22px;height:22px;stroke:var(--pink)}
 .item:first-of-type{border-top:0}
-.item input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--pink);cursor:pointer}
+.ch{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px}
+.ch:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+.ch .car{display:inline-block;width:10px;height:10px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 6px 4px 0;transition:transform .2s}
+.card.closed .ch .car{transform:rotate(-45deg);margin-bottom:0}
+.card.closed h3{margin-bottom:0}
+.ic img{width:40px;height:40px;border-radius:10px;object-fit:cover;display:block}
+@media(max-width:600px){.card{padding:12px 14px}.item{grid-template-columns:30px 36px minmax(0,1fr) auto;padding:8px 0;gap:2px 8px}.item input{width:26px;height:26px}.ic,.ic img{width:36px;height:36px}.item span{font-size:13px}}
+.item input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--pink);cursor:pointer}
 .item label{cursor:pointer}
 .item b{font-weight:600}
 .item span{display:block;color:var(--mute);font-size:14px}
@@ -192,18 +229,34 @@ h2{font-size:clamp(26px,3vw,32px);margin-bottom:12px}
 .foot{color:var(--mute);font-size:13px;margin-top:14px}
 footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 </style>
-<main class="band"><div class="wrap">
-  <h2>Inventory</h2>
+<main class="band" data-tab="trip gear"><div class="wrap">
+  <h2 id="invTitle">Inventory</h2>
   <div class="tools">
     <input id="q" type="search" placeholder="Search gear, e.g. tippet, Guideline, hammock" aria-label="Search gear">
+    <button class="chip" id="unpacked" type="button" aria-pressed="false">Only unpacked</button>
+    <button class="chip" id="expand" type="button">Expand all</button>
     <button class="btn" id="reset" type="button">Clear packed</button>
   </div>
   <div class="tools" id="chips" role="group" aria-label="Filter by category"></div>
   <div class="grid" id="list"></div>
-  <p class="foot">Weights marked ≈ are estimates; the rest are from the maker or shop. Prices for planned items were checked 10 December 2026; euro prices are converted at about 11 kr. The tent price is the Lanshan 2 and the packraft price is a new Alpacka Caribou on sale.</p>
+  <p class="foot">Weights marked ≈ are estimates; the rest are from the maker or shop.</p>
 </div></main>
 
-<footer class="band"><div class="wrap">Updated 9 December 2026. Packed ticks are saved in this browser only.</div></footer>
+<section class="band" data-tab="buy"><div class="wrap">
+  <h2>To buy</h2>
+  <div class="grid" id="buyList"></div>
+  <p class="foot">Prices were checked 10 December 2026; euro prices are converted at about 11 kr. The tent price is the Lanshan 2 and the packraft price is a new Alpacka Caribou on sale.</p>
+</div></section>
+
+<style>
+.bar{position:sticky;bottom:0;z-index:20;background:var(--deep);border-top:1px solid var(--line);padding:10px max(5vw,16px);font-size:15px}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
+.bar b{font:700 20px "Barlow Condensed",sans-serif;color:var(--gold)}
+.bar span{white-space:nowrap}
+</style>
+<div class="bar" id="bar" data-tab="trip gear"><div class="wrap"><span><b id="bPacked">0</b> of <span id="bTotal">0</span> packed</span><span>≈ <b id="bKg">0</b> kg</span><span id="bTrip"></span></div></div>
+
+<footer class="band"><div class="wrap">Updated 10 December 2026. Packed ticks, purchases and open categories are saved in this browser only.</div></footer>
 
 <script>
 {
@@ -358,10 +411,10 @@ const P={
 "Shimano Kairiki 8+ braid":200,"Packraft":10500,"#7 for sea trout and streamers":3499,"Tent":1551
 };
 const PRESETS=[
- {k:"evening",t:"Evening on Drammenselva",d:"Fly fishing at Åmot, wading to dusk",items:["Guideline Stoked 9′ #5","Vision Rivermaniac #4","Guideline Laxa waders","Pool 12 Enduo wading boots","Lawson fly vest","O'Pros wading belt","Newline Blaze sport glasses","Lamar clip-on polarized glasses","Lawson mosquito hat","Jacket","Rapala wading net","Dr Slick magnetic net keeper","RIO Powerflex tippet 4X","RIO Powerflex tippet 5X","RIO Powerflex tippet 6X","Tapered leaders","Strike indicators","Split shot","Retractor","Orvis Flip Focal","Scientific Anglers Switch tippet holder","Guideline Forceps Trout","Tiemco Shimazaki Dry-Shake","Loon Aquel","Staal Polarlys 500","Mosquito repellent","Knives"]},
- {k:"ryuki",t:"Ryuki day",d:"Spinning from the bank, light kit",items:["Shimano STC AX Multi Length","Shimano Nasci FC 2500","DUO Spearhead Ryuki × 6","Fluorocarbon","Newline Blaze sport glasses","Rapala wading net","Dr Slick magnetic net keeper","Guideline Forceps Trout","Measuring tape","Knives","Jacket","Biltema first-aid kit","Power bank"]},
+ {k:"evening",place:"weather.drammenselva_amot",t:"Evening on Drammenselva",d:"Fly fishing at Åmot, wading to dusk",items:["Guideline Stoked 9′ #5","Vision Rivermaniac #4","Guideline Laxa waders","Pool 12 Enduo wading boots","Lawson fly vest","O'Pros wading belt","Newline Blaze sport glasses","Lamar clip-on polarized glasses","Lawson mosquito hat","Jacket","Rapala wading net","Dr Slick magnetic net keeper","RIO Powerflex tippet 4X","RIO Powerflex tippet 5X","RIO Powerflex tippet 6X","Tapered leaders","Strike indicators","Split shot","Retractor","Orvis Flip Focal","Scientific Anglers Switch tippet holder","Guideline Forceps Trout","Tiemco Shimazaki Dry-Shake","Loon Aquel","Staal Polarlys 500","Mosquito repellent","Knives"]},
+ {k:"ryuki",place:"weather.drammenselva_amot",t:"Ryuki day",d:"Spinning from the bank, light kit",items:["Shimano STC AX Multi Length","Shimano Nasci FC 2500","DUO Spearhead Ryuki × 6","Fluorocarbon","Newline Blaze sport glasses","Rapala wading net","Dr Slick magnetic net keeper","Guideline Forceps Trout","Measuring tape","Knives","Jacket","Biltema first-aid kit","Power bank"]},
  {k:"mountain",t:"Overnight in the mountains",d:"On foot, sleeping on the ground",items:["Vision Rivermaniac #4","Shimano STC AX Multi Length","Shimano Nasci FC 2500","DUO Spearhead Ryuki × 6","Fluorocarbon","RIO Powerflex tippet 5X","RIO Powerflex tippet 6X","Tapered leaders","Guideline Forceps Trout","Tiemco Shimazaki Dry-Shake","Rapala wading net","Newline Blaze sport glasses","Lawson mosquito hat","Jacket","Osprey Stratos 44","Dry bags","Mountain Equipment Aerostat Down 7.0","Mammut Relax Down Bag 0C","Stormberg Flekkefjord trekking poles","Eagle Products mini burner","Sea to Summit Frontier UL Collapsible Kettle","Camping mug","Dawn Deer titanium utensil set","Straw water filter","Ultralight trowel","Staal Polarlys 500","Garmin Alpha 200 Plus","Compass","Biltema first-aid kit","Knives","Power bank","Fire-starting kit","Tear-Aid Repair Kit Type A","Mosquito repellent","Thermacell mosquito repeller","Camp shoes","Inflatable pillow","Down jacket","Quick-dry towel and wet wipes","Spice kit","Wool base layers and socks"]},
- {k:"bike",t:"Bike and hammock trip",d:"E-bike with panniers, overnight in the forest",items:["Guideline Stoked 9′ #5","Shimano STC AX Multi Length","Shimano Nasci FC 2500","DUO Spearhead Ryuki × 6","Fluorocarbon","Tapered leaders","RIO Powerflex tippet 4X","RIO Powerflex tippet 5X","Guideline Forceps Trout","Rapala wading net","Guideline Laxa waders","Pool 12 Enduo wading boots","Newline Blaze sport glasses","Lawson mosquito hat","Jacket","Vaude Aqua Back Plus pannier set","Dry bags","Grand Trunk Skeeter Beeter XT","Grand Trunk 360 ThermaQuilt","Grand Trunk Trunk Straps","Mammut Relax Down Bag 0C","Eagle Products mini burner","Sea to Summit Frontier UL Collapsible Kettle","Bialetti Moka Express","Camping mug","Stanley Adventure frying pan set","Dawn Deer titanium utensil set","Straw water filter","Ultralight trowel","Eagle Products camp chair","Staal Polarlys 500","Garmin Alpha 200 Plus","Biltema first-aid kit","Knives","Power bank","Fire-starting kit","Mosquito repellent","Tarp","Thermacell mosquito repeller","Camp shoes","Inflatable pillow","Down jacket","Thermos","Camp lantern","Quick-dry towel and wet wipes","Spice kit","Wool base layers and socks"]}
+ {k:"bike",place:"weather.finnemarka",t:"Bike and hammock trip",d:"E-bike with panniers, overnight in the forest",items:["Guideline Stoked 9′ #5","Shimano STC AX Multi Length","Shimano Nasci FC 2500","DUO Spearhead Ryuki × 6","Fluorocarbon","Tapered leaders","RIO Powerflex tippet 4X","RIO Powerflex tippet 5X","Guideline Forceps Trout","Rapala wading net","Guideline Laxa waders","Pool 12 Enduo wading boots","Newline Blaze sport glasses","Lawson mosquito hat","Jacket","Vaude Aqua Back Plus pannier set","Dry bags","Grand Trunk Skeeter Beeter XT","Grand Trunk 360 ThermaQuilt","Grand Trunk Trunk Straps","Mammut Relax Down Bag 0C","Eagle Products mini burner","Sea to Summit Frontier UL Collapsible Kettle","Bialetti Moka Express","Camping mug","Stanley Adventure frying pan set","Dawn Deer titanium utensil set","Straw water filter","Ultralight trowel","Eagle Products camp chair","Staal Polarlys 500","Garmin Alpha 200 Plus","Biltema first-aid kit","Knives","Power bank","Fire-starting kit","Mosquito repellent","Tarp","Thermacell mosquito repeller","Camp shoes","Inflatable pillow","Down jacket","Thermos","Camp lantern","Quick-dry towel and wet wipes","Spice kit","Wool base layers and socks"]}
 ];
 const kg=g=>(g/1000).toLocaleString("nb-NO",{minimumFractionDigits:1,maximumFractionDigits:1});
 const kr=n=>n.toLocaleString("nb-NO");
@@ -370,6 +423,15 @@ let bought={};
 try{bought=JSON.parse(localStorage.getItem(BKEY)||"{}")||{}}catch(e){bought={}}
 const saveB=()=>{try{localStorage.setItem(BKEY,JSON.stringify(bought))}catch(e){}};
 let activePreset="";
+try{activePreset=localStorage.getItem("gearlist-trip-v1")||""}catch(e){}
+const saveTrip=()=>{try{localStorage.setItem("gearlist-trip-v1",activePreset)}catch(e){}};
+const CKEY="gearlist-open-v1";
+let openCats={};
+try{openCats=JSON.parse(localStorage.getItem(CKEY)||"{}")||{}}catch(e){openCats={}}
+const saveOpen=()=>{try{localStorage.setItem(CKEY,JSON.stringify(openCats))}catch(e){}};
+let onlyUnpacked=false;
+const PHOTO={"DUO Spearhead Ryuki × 6":"img/ryuki-box.jpg","Tiemco Shimazaki Dry-Shake":"img/floatants.jpg","Loon Aquel":"img/floatants.jpg","HND Liquid Floatant":"img/floatants.jpg","Tiemco Fly Line Revitalizer":"img/floatants.jpg"};
+const icOf=n=>PHOTO[n]?`<img src="${PHOTO[n]}" alt="" loading="lazy">`:use(iconFor(n));
 const KEY="gearlist-packed-v1";
 let packed={};
 try{packed=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){packed={}}
@@ -427,28 +489,35 @@ const view=()=>{
 const render=()=>{
   const q=query.trim().toLowerCase();
   const V=view();
-  let html="",total=0,done=0,grams=0,budget=0,unpriced=0;
+  let html="",buy="",total=0,done=0,grams=0,budget=0,unpriced=0;
   V.forEach(cat=>{cat.items.forEach(([n])=>{
     if(cat.plan){if(P[n])budget+=P[n];else unpriced++;return}
     total++;if(packed[idOf(cat.c,n)]){done++;if(W[n])grams+=W[n][0]}})});
   V.forEach(cat=>{
+    if(cat.plan){
+      buy+=`<section class="card plan"><h3><span><span class="hic">${use("tent")}</span>Planned</span><small>${kr(budget)} kr left${unpriced?` + ${unpriced} unpriced`:""}</small></h3>`+
+        (!cat.items.length?`<p class="empty">Everything on the list is bought.</p>`:"")+
+        cat.items.map(([n,d])=>{const pid=idOf(cat.c,n);
+          return `<div class="item"><span></span><span class="ic">${icOf(n)}</span><div><b>${esc(n)}</b>${d?`<span>${esc(d)}</span>`:""}</div><div class="buy"><i class="wt">${esc(P[n]?kr(P[n])+" kr":"price not set")}</i><button type="button" class="bbtn" data-buy="${pid}">Bought</button></div></div>`}).join("")+`</section>`;
+      return;
+    }
     if(filter!=="All"&&filter!==cat.c)return;
-    const rows=cat.items.filter(([n,d])=>!q||(n+" "+d+" "+cat.c).toLowerCase().includes(q));
-    if(!rows.length&&!cat.plan)return;
-    let extra=`${cat.items.length} ${cat.items.length===1?"item":"items"}`;
-    if(cat.plan)extra=`${kr(budget)} kr left${unpriced?` + ${unpriced} unpriced`:""}`;
-    else{const cw=cat.items.reduce((a,[n])=>a+(W[n]?W[n][0]:0),0);if(cw)extra+=` · ≈ ${kg(cw)} kg`}
-    html+=`<section class="card${cat.plan?" plan":""}"><h3><span><span class="hic">${use(CATICON[cat.c]||"gear")}</span>${esc(cat.c)}</span><small>${extra}</small></h3>`+
-      (cat.plan&&!cat.items.length?`<p class="empty">Everything on the list is bought.</p>`:"")+
-      rows.map(([n,d,moved])=>{
-        if(cat.plan){const pid=idOf(cat.c,n);
-          return `<div class="item"><span></span><span class="ic">${use(iconFor(n))}</span><div><b>${esc(n)}</b>${d?`<span>${esc(d)}</span>`:""}</div><div class="buy"><i class="wt">${esc(P[n]?kr(P[n])+" kr":"price not set")}</i><button type="button" class="bbtn" data-buy="${pid}">Bought</button></div></div>`}
+    const rows=cat.items.filter(([n,d])=>(!q||(n+" "+d+" "+cat.c).toLowerCase().includes(q))&&(!onlyUnpacked||!packed[idOf(cat.c,n)]));
+    if(!rows.length)return;
+    const forced=!!q||onlyUnpacked||filter!=="All";
+    const open=forced||!!openCats[cat.c];
+    const packedHere=cat.items.filter(([n])=>packed[idOf(cat.c,n)]).length;
+    let extra=`${packedHere}/${cat.items.length}`;
+    const cw=cat.items.reduce((a,[n])=>a+(W[n]?W[n][0]:0),0);if(cw)extra+=` · ≈ ${kg(cw)} kg`;
+    html+=`<section class="card${open?"":" closed"}"><h3><button type="button" class="ch" data-cat="${esc(cat.c)}" aria-expanded="${open}"><span><span class="car" aria-hidden="true"></span><span class="hic">${use(CATICON[cat.c]||"gear")}</span>${esc(cat.c)}</span><small>${extra}</small></button></h3>`+
+      (open?rows.map(([n,d,moved])=>{
         const id=idOf(cat.c,n),on=!!packed[id];
         const meta=W[n]?`${W[n][1]?"≈ ":""}${W[n][0]>=1000?kg(W[n][0])+" kg":W[n][0]+" g"}`:"";
         const pid=moved?idOf(cats.find(c=>c.plan).c,n):"";
-        return `<div class="item${on?" done":""}"><input type="checkbox" id="${id}" data-id="${id}"${on?" checked":""} aria-label="Packed: ${esc(n)}"><span class="ic">${use(iconFor(n))}</span><label for="${id}"><b>${esc(n)}</b>${d?`<span>${esc(d)}</span>`:""}${moved?`<span class="new">New · <button type="button" class="undo" data-unbuy="${pid}">Undo</button></span>`:""}</label><i class="wt">${esc(meta)}</i></div>`}).join("")+`</section>`;
+        return `<div class="item${on?" done":""}"><input type="checkbox" id="${id}" data-id="${id}"${on?" checked":""} aria-label="Packed: ${esc(n)}"><span class="ic">${icOf(n)}</span><label for="${id}"><b>${esc(n)}</b>${d?`<span>${esc(d)}</span>`:""}${moved?`<span class="new">New · <button type="button" class="undo" data-unbuy="${pid}">Undo</button></span>`:""}</label><i class="wt">${esc(meta)}</i></div>`}).join(""):"")+`</section>`;
   });
-  list.innerHTML=html||`<p class="empty">No gear matches “${esc(query)}”.</p>`;
+  list.innerHTML=html||`<p class="empty">${onlyUnpacked?"Everything is packed. Have a good trip!":`No gear matches “${esc(query)}”.`}</p>`;
+  document.getElementById("buyList").innerHTML=buy;
   document.getElementById("tItems").textContent=total;
   document.getElementById("tPacked").textContent=done;
   document.getElementById("tKg").textContent=kg(grams);
@@ -456,17 +525,77 @@ const render=()=>{
   document.getElementById("wKg").textContent=`≈ ${kg(grams)} kg`;
   document.getElementById("wBar").style.width=Math.min(100,grams/15000*100)+"%";
   document.getElementById("wNote").textContent=grams>15000?"Heavy: over 15 kg":"Scale: 15 kg";
+  document.getElementById("bPacked").textContent=done;
+  document.getElementById("bTotal").textContent=total;
+  document.getElementById("bKg").textContent=kg(grams);
+  const ap=PRESETS.find(p=>p.k===activePreset);
+  document.getElementById("bTrip").textContent=ap?`Trip: ${ap.t}`:"";
+  const up=document.getElementById("unpacked");up.setAttribute("aria-pressed",onlyUnpacked);
+  document.getElementById("expand").textContent=Object.keys(openCats).length?"Collapse all":"Expand all";
   renderPresets();
+  try{renderTripWx()}catch(e){}
 };
 chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;filter=b.dataset.c;renderChips();render()});
-list.addEventListener("change",e=>{const id=e.target.dataset.id;if(!id)return;if(e.target.checked)packed[id]=1;else delete packed[id];activePreset="";save();render()});
-list.addEventListener("click",e=>{const b=e.target.closest("[data-buy],[data-unbuy]");if(!b)return;e.preventDefault();if(b.dataset.buy)bought[b.dataset.buy]=1;else delete bought[b.dataset.unbuy];saveB();render()});
-document.getElementById("presets").addEventListener("click",e=>{const b=e.target.closest(".preset");if(!b)return;const p=PRESETS.find(x=>x.k===b.dataset.k);if(!p)return;packed={};p.items.forEach(n=>{if(nameToCat[n])packed[idOf(nameToCat[n],n)]=1});activePreset=p.k;save();filter="All";renderChips();render()});
+list.addEventListener("change",e=>{const id=e.target.dataset.id;if(!id)return;if(e.target.checked)packed[id]=1;else delete packed[id];save();render()});
+const toggleCat=e=>{const b=e.target.closest(".ch");if(!b)return;const c=b.dataset.cat;if(openCats[c])delete openCats[c];else openCats[c]=1;saveOpen();render()};
+list.addEventListener("click",toggleCat);
+document.getElementById("unpacked").addEventListener("click",()=>{onlyUnpacked=!onlyUnpacked;render()});
+document.getElementById("expand").addEventListener("click",()=>{if(Object.keys(openCats).length)openCats={};else cats.forEach(c=>{if(!c.plan)openCats[c.c]=1});saveOpen();render()});
+const buyClick=e=>{const b=e.target.closest("[data-buy],[data-unbuy]");if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset.buy)bought[b.dataset.buy]=1;else delete bought[b.dataset.unbuy];saveB();render()};
+list.addEventListener("click",buyClick,true);
+document.getElementById("buyList").addEventListener("click",buyClick);
+document.getElementById("presets").addEventListener("click",e=>{const b=e.target.closest(".preset");if(!b)return;const p=PRESETS.find(x=>x.k===b.dataset.k);if(!p)return;packed={};p.items.forEach(n=>{if(nameToCat[n])packed[idOf(nameToCat[n],n)]=1});activePreset=p.k;save();saveTrip();filter="All";renderChips();render()});
 document.getElementById("q").addEventListener("input",e=>{query=e.target.value;render()});
-document.getElementById("reset").addEventListener("click",()=>{packed={};activePreset="";save();render()});
+document.getElementById("reset").addEventListener("click",()=>{packed={};activePreset="";save();saveTrip();render()});
+const TABS=["trip","weather","gear","buy"];
+const showTab=t=>{if(!TABS.includes(t))t="trip";document.querySelectorAll("[data-tab]").forEach(el=>{el.hidden=!el.dataset.tab.split(" ").includes(t)});document.querySelectorAll(".tab").forEach(a=>{if(a.dataset.t===t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});document.getElementById("invTitle").textContent=t==="trip"?"Packing list":"Inventory"};
+window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
+showTab(location.hash.slice(1));
 renderChips();render();
 
 // ---- Weather ----
+const getHass=()=>{try{const host=window.parent&&window.parent!==window?window.parent.document.querySelector("home-assistant"):null;return host&&host.hass||null}catch(e){return null}};
+const COORD={"weather.drammenselva_amot":[59.89,9.91],"weather.finnemarka":[59.82,10.05]};
+const RAD=Math.PI/180;
+const sunPair=(day,lat,lon,alt)=>{
+  const jd=Math.floor(day.getTime()/86400000+2440587.5-0.5)+0.5;
+  const n=Math.ceil(jd-2451545+0.0008);
+  const Js=n-lon/360;
+  const M=(357.5291+0.98560028*Js)%360;
+  const C=1.9148*Math.sin(M*RAD)+0.02*Math.sin(2*M*RAD)+0.0003*Math.sin(3*M*RAD);
+  const L=(M+C+180+102.9372)%360;
+  const Jt=2451545+Js+0.0053*Math.sin(M*RAD)-0.0069*Math.sin(2*L*RAD);
+  const sd=Math.sin(L*RAD)*Math.sin(23.4397*RAD),cd=Math.cos(Math.asin(sd));
+  const cw=(Math.sin(alt*RAD)-Math.sin(lat*RAD)*sd)/(Math.cos(lat*RAD)*cd);
+  const toD=J=>new Date((J-2440587.5)*86400000);
+  if(cw>1)return {none:true};if(cw<-1)return {always:true};
+  const w=Math.acos(cw)/RAD;return {rise:toD(Jt-w/360),set:toD(Jt+w/360),noon:toD(Jt)};
+};
+const hm=d=>d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+const durH=(a,b)=>{const m=Math.round((b-a)/60000);return `${Math.floor(m/60)} h ${String(m%60).padStart(2,"0")} min`};
+const sunDay=(id,offset)=>{const [lat,lon]=COORD[id];const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);
+  const s=sunPair(d,lat,lon,-0.833),g=sunPair(d,lat,lon,6);
+  let golden;if(s.none)golden="No sun";else if(g.none)golden="Low sun all day";else golden=`${hm(s.rise)}–${hm(g.rise)} · ${hm(g.set)}–${hm(s.set)}`;
+  return {d,s,golden}};
+const renderSun=()=>{
+  document.getElementById("sun").innerHTML=WX_PLACES.map(pl=>{const rows=[0,1,2].map(o=>sunDay(pl.id,o));
+    return `<div class="wxcard"><h3>${esc(pl.name)}</h3><table class="suntab"><thead><tr><th>Day</th><th>Sunrise</th><th>Sunset</th><th>Daylight</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(dayName(r.d.toISOString()))}</td><td>${r.s.rise?hm(r.s.rise):"–"}</td><td>${r.s.set?hm(r.s.set):"–"}</td><td>${r.s.rise?durH(r.s.rise,r.s.set):"–"}</td></tr><tr><td></td><td class="g" colspan="3">Golden hour: ${esc(r.golden)}</td></tr>`).join("")}</tbody></table></div>`}).join("");
+};
+const renderWater=hass=>{
+  const el=document.getElementById("water");
+  const st=hass&&hass.states?Object.values(hass.states).find(x=>/drammenselva/i.test(x.entity_id)&&/vannf|discharge|flow|vannstand|level/i.test(x.entity_id)):null;
+  if(st){el.innerHTML=`<h3>${esc(st.attributes.friendly_name||st.entity_id)}</h3><b class="big">${esc(st.state)} ${esc(st.attributes.unit_of_measurement||"")}</b><p>Live from Home Assistant.</p>`;return}
+  el.innerHTML=`<h3>Water level and flow</h3><p>Not connected yet. NVE publishes live flow for the measuring stations on Drammenselva. Once a sensor for it is set up in Home Assistant, it shows here automatically.</p><p><a href="https://sildre.nve.no/" target="_blank" rel="noopener">Open NVE Sildre to see current flow</a></p>`;
+};
+const renderTripWx=()=>{
+  const el=document.getElementById("tripWx");if(!el)return;
+  const ap=PRESETS.find(p=>p.k===activePreset);
+  if(!ap||!ap.place||!wxData){el.innerHTML="";return}
+  const pl=WX_PLACES.find(x=>x.id===ap.place);const f=(wxData[ap.place]||[]).slice(0,3);
+  const sd=sunDay(ap.place,0);
+  el.innerHTML=`<div class="wxcard"><h3>Weather at ${esc(pl.name)}</h3><div class="days">${f.map(d=>`<div class="day"><div class="dn">${esc(dayName(d.datetime))}</div>${symFor(d.condition)}<div class="t">${fmt(d.temperature)}° <small>${fmt(d.templow)}°</small></div><div class="m"><span>${Number(d.precipitation||0).toLocaleString("nb-NO")} mm</span><span>${ms(d.wind_speed)} m/s</span></div></div>`).join("")}</div><div class="sunline">${sd.s.rise?`Sunrise ${hm(sd.s.rise)} · sunset ${hm(sd.s.set)} · golden hour ${esc(sd.golden)}`:""}</div></div>`;
+};
+
 const WX_PLACES=[{id:"weather.drammenselva_amot",name:"Drammenselva, Åmot"},{id:"weather.finnemarka",name:"Finnemarka"}];
 // Snapshot from Home Assistant (Met.no), used when live data is not available.
 const WX_SNAPSHOT={at:"2026-12-10T19:25:00+01:00",data:{
@@ -489,17 +618,22 @@ const COND={"sunny":"Sunny","clear-night":"Clear","partlycloudy":"Partly cloudy"
 const dayName=(iso)=>{const d=new Date(iso),n=new Date();if(d.toDateString()===n.toDateString())return "Today";return d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric"})};
 const ms=k=>(Number(k||0)/3.6).toFixed(0);
 const fmt=n=>Math.round(Number(n));
+let wxData=null;
 const renderWx=(data,note)=>{
+  wxData=data;
   document.getElementById("wx").innerHTML=WX_PLACES.map(pl=>{const f=(data[pl.id]||[]).slice(0,3);
     return `<div class="wxcard"><h3>${esc(pl.name)}</h3><div class="days">${f.map((d,i)=>`<div class="day" title="${esc(COND[d.condition]||d.condition)}"><div class="dn">${esc(dayName(d.datetime))}</div>${symFor(d.condition)}<div class="t">${fmt(d.temperature)}° <small>${fmt(d.templow)}°</small></div><div class="m"><span>${Number(d.precipitation||0).toLocaleString("nb-NO")} mm</span><span><svg class="arr" viewBox="0 0 12 12" style="transform:rotate(${(Number(d.wind_bearing)||0)+180}deg)"><path d="M6 1l4 9-4-2-4 2z" fill="#a9c2b8"/></svg> ${ms(d.wind_speed)} m/s</span></div></div>`).join("")||'<p class="sub">No forecast available.</p>'}</div></div>`}).join("");
   document.getElementById("wxNote").textContent=note;
+  renderTripWx();
 };
 const wxStamp=d=>d.toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+renderSun();
+renderWater(getHass());
 renderWx(WX_SNAPSHOT.data,`Snapshot from ${wxStamp(new Date(WX_SNAPSHOT.at))}. Live in Home Assistant. Source: Met.no`);
 (async()=>{
   try{
-    const host=window.parent&&window.parent!==window?window.parent.document.querySelector("home-assistant"):null;
-    const hass=host&&host.hass;
+    const hass=getHass();
+    renderWater(hass);
     if(!hass||!hass.connection)return;
     const r=await hass.connection.sendMessagePromise({type:"call_service",domain:"weather",service:"get_forecasts",service_data:{type:"daily"},target:{entity_id:WX_PLACES.map(p=>p.id)},return_response:true});
     const resp=r&&r.response;if(!resp)return;
