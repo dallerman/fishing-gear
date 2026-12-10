@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fishing Gear List</title>
+<meta name="claude:search" content="A personal fly fishing and camping gear inventory with rod setups, lures, wading gear, camping kit, tackle and planned upgrades. Items can be ticked off as packed, searched and filtered by category. Deep river-green page with drawn rods, reels and minnow lures, like a tackle-shop rod rack and packing list, with line icons beside each item, a strip of photos of the gear, one-click trip presets, packed weight, a budget for planned purchases and a Bought button that moves an item into the gear list.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a hobbyist's own kit list
+   IDEA a tackle-shop rod rack plus a packing card you tick before a trip
+   PICTURE the three rod setups drawn full width with reels, and the six Ryuki wobblers
+   COLOUR deep river green ground, pale water ink, yamame pink accent, brass gold support
+   TYPE Barlow Condensed 700 display + Barlow text
+   LAYOUT title band, rod rack full width, lures strip, then category cards in two columns; one column on phones */
+:root{color-scheme:dark;--bg:#0f2a26;--deep:#0a1f1c;--panel:#143832;--line:#2a524a;--ink:#e8f0ea;--mute:#a9c2b8;--pink:#ff6f7d;--gold:#e7b53c;--teal:#8fd0c0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--deep);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 32px}
+h1{font-size:clamp(36px,6vw,52px)}
+.sub{color:var(--mute);margin:6px 0 0;max-width:60ch}
+.tally{display:flex;gap:28px}
+.tally b{display:block;font:700 clamp(28px,4vw,40px)/1 "Barlow Condensed",sans-serif;color:var(--gold)}
+.tally span{color:var(--mute);font-size:14px}
+</style>
+<header class="band top"><div class="wrap">
+  <div>
+    <h1>Fishing gear list</h1>
+    <p class="sub">Rods, lures, wading, camping and tackle. Pick a trip, check the weight, and keep track of what to buy next.</p>
+  </div>
+  <div class="tally">
+    <div><b id="tItems">0</b><span>items</span></div>
+    <div><b id="tPacked">0</b><span>packed</span></div>
+    <div><b id="tKg">0</b><span>kg packed</span></div>
+    <div><b id="tBudget">0</b><span>kr to buy</span></div>
+  </div>
+</div></header>
+
+<style>
+.trips{background:var(--panel);border-bottom:1px solid var(--line)}
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.preset{font:inherit;text-align:left;background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-height:44px;cursor:pointer}
+.preset b{display:block;font:700 20px/1.1 "Barlow Condensed",sans-serif}
+.preset span{color:var(--mute);font-size:14px}
+.preset em{display:block;font-style:normal;color:var(--gold);font-weight:600;margin-top:6px;white-space:nowrap}
+.preset[aria-pressed=true]{border-color:var(--pink);box-shadow:inset 0 0 0 1px var(--pink)}
+.preset:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wbar{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;color:var(--mute);font-size:14px}
+.wbar strong{color:var(--ink);font:700 22px "Barlow Condensed",sans-serif}
+.meter{flex:1 1 240px;height:10px;border-radius:99px;background:var(--deep);overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold),var(--pink));transition:width .3s}
+</style>
+<section class="band trips"><div class="wrap">
+  <h2>Pack for a trip</h2>
+  <p class="sub" style="margin-bottom:14px">Pick a trip to tick off its gear in the list below. Adjust by hand afterwards.</p>
+  <div class="presets" id="presets"></div>
+  <div class="wbar"><span>Packed weight <strong id="wKg">0 kg</strong></span><div class="meter" aria-hidden="true"><i id="wBar" style="width:0"></i></div><span id="wNote">Scale: 15 kg</span></div>
+</div></section>
+
+<style>
+.rack{background:linear-gradient(180deg,var(--deep),var(--bg))}
+.fig{position:relative;height:clamp(380px,42vw,460px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Barlow,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.lures{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}
+.lure{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.lure svg{width:100%;height:56px;display:block}
+.lure p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.lure p b{color:var(--ink);font-weight:600}
+h2{font-size:clamp(26px,3vw,32px);margin-bottom:12px}
+</style>
+<section class="band rack"><div class="wrap">
+  <h2>Rod setups</h2>
+  <div class="fig"><svg id="rods" role="img" aria-label="Four rod setups drawn to scale with their reels and lines"></svg></div>
+  <h2 style="margin-top:28px">DUO Spearhead Ryuki</h2>
+  <div class="lures" id="lures"></div>
+  <p class="sub" style="font-size:14px">Colours described from a photo. Five are 70S and one is 60S; exact DUO colour names not yet recorded.</p>
+</div></section>
+
+<style>
+.photos{background:var(--deep);border-block:1px solid var(--line)}
+.strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.strip figure{flex:0 0 auto;width:min(78vw,320px);margin:0;scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.strip img{display:block;width:100%;height:260px;object-fit:cover}
+.strip figcaption{padding:10px 12px;font-size:14px;color:var(--mute)}
+.strip figcaption b{color:var(--ink);font-weight:600;display:block}
+</style>
+<section class="band photos"><div class="wrap">
+  <h2>From the tackle bench</h2>
+  <div class="strip" tabindex="0" aria-label="Photos of the gear">
+    <figure><img src="img/ryuki-desk.jpg" alt="Six DUO Spearhead Ryuki wobblers laid out on a desk mat" loading="lazy"><figcaption><b>The Ryuki lineup</b>All six wobblers side by side</figcaption></figure>
+    <figure><img src="img/ryuki-box.jpg" alt="Ryuki wobblers in a compartment box, labelled 70S and 60S" loading="lazy"><figcaption><b>Ryukis in the box</b>Five 70S and one 60S</figcaption></figure>
+    <figure><img src="img/floatants.jpg" alt="Dry-Shake, Loon Aquel, Fly Line Revitalizer and HND floatant bottles" loading="lazy"><figcaption><b>Floatants and line care</b>Dry-Shake, Aquel, Revitalizer, HND</figcaption></figure>
+  </div>
+</div></section>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="i-rod" viewBox="0 0 32 32"><path d="M4 28 L28 4"/><circle cx="9" cy="23" r="3"/><path d="M28 4 C30 12 26 20 20 26"/></symbol>
+  <symbol id="i-reel" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10"/><circle cx="16" cy="16" r="4"/><path d="M26 16h3"/></symbol>
+  <symbol id="i-lure" viewBox="0 0 32 32"><path d="M4 16 C8 9 22 9 27 16 C22 23 8 23 4 16Z"/><circle cx="23" cy="15" r="1.3"/><path d="M27 16l3-1M10 21v4l-2 1M17 22v4l2 1"/></symbol>
+  <symbol id="i-wader" viewBox="0 0 32 32"><path d="M9 4h14v10l-2 14h-5l-1-10-1 10H9L7 14z"/><path d="M9 4l-2-1M23 4l2-1"/></symbol>
+  <symbol id="i-boot" viewBox="0 0 32 32"><path d="M8 5h10v13l9 4v5H6v-5z"/><path d="M6 25h21M11 9h5M11 13h5"/></symbol>
+  <symbol id="i-glasses" viewBox="0 0 32 32"><circle cx="9" cy="17" r="5"/><circle cx="23" cy="17" r="5"/><path d="M14 16h4M4 15 2 12M28 15l2-3"/></symbol>
+  <symbol id="i-net" viewBox="0 0 32 32"><ellipse cx="13" cy="12" rx="9" ry="8"/><path d="M19 18l9 10M8 8l10 8M8 14l8-7M12 19l7-9"/></symbol>
+  <symbol id="i-box" viewBox="0 0 32 32"><rect x="4" y="8" width="24" height="17" rx="2"/><path d="M4 14h24M12 14v11M20 14v11"/></symbol>
+  <symbol id="i-spool" viewBox="0 0 32 32"><ellipse cx="16" cy="9" rx="10" ry="4"/><path d="M6 9v14c0 2 4 4 10 4s10-2 10-4V9"/><path d="M8 14c4 2 12 2 16 0M8 19c4 2 12 2 16 0"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 32 32"><path d="M6 26l14-14M10 26l12-12"/><circle cx="23" cy="9" r="4"/><path d="M4 22l4 4"/></symbol>
+  <symbol id="i-bottle" viewBox="0 0 32 32"><path d="M12 4h8v5l3 4v14H9V13l3-4z"/><path d="M9 18h14"/></symbol>
+  <symbol id="i-pack" viewBox="0 0 32 32"><path d="M9 8c0-3 14-3 14 0v18c0 1-1 2-2 2H11c-1 0-2-1-2-2z"/><path d="M12 16h8v6h-8zM13 6V4h6v2"/></symbol>
+  <symbol id="i-hammock" viewBox="0 0 32 32"><path d="M3 6v22M29 6v22M3 12c6 12 20 12 26 0"/><path d="M8 17c5 4 11 4 16 0"/></symbol>
+  <symbol id="i-tent" viewBox="0 0 32 32"><path d="M3 26L16 6l13 20z"/><path d="M16 6v20M12 26l4-8 4 8"/></symbol>
+  <symbol id="i-sleep" viewBox="0 0 32 32"><rect x="5" y="9" width="22" height="14" rx="7"/><path d="M11 9v14M5 16h6"/></symbol>
+  <symbol id="i-cook" viewBox="0 0 32 32"><path d="M6 12h18v9c0 3-2 5-5 5h-8c-3 0-5-2-5-5z"/><path d="M24 15h3M11 4c-2 2 2 4 0 6M16 4c-2 2 2 4 0 6"/></symbol>
+  <symbol id="i-light" viewBox="0 0 32 32"><rect x="10" y="11" width="12" height="9" rx="2"/><path d="M4 15c0-6 24-6 24 0M16 20v3M10 26l3-3M22 26l-3-3"/></symbol>
+  <symbol id="i-bike" viewBox="0 0 32 32"><circle cx="8" cy="22" r="5"/><circle cx="24" cy="22" r="5"/><path d="M8 22l5-10h8l3 10M13 12l3 10h-8M19 8h4"/></symbol>
+  <symbol id="i-gps" viewBox="0 0 32 32"><rect x="9" y="6" width="14" height="22" rx="3"/><path d="M12 10h8v8h-8zM13 2v4"/></symbol>
+  <symbol id="i-aid" viewBox="0 0 32 32"><rect x="4" y="9" width="24" height="17" rx="2"/><path d="M12 9V6h8v3M16 13v9M11.5 17.5h9"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10"/><path d="M16 10v6l4 3"/></symbol>
+ </defs>
+</svg>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}
+.tools input{font:inherit;font-size:16px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;flex:1 1 220px}
+.chip,.btn{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--teal);color:var(--deep);border-color:var(--teal)}
+.btn{border-radius:8px;color:var(--pink);border-color:var(--pink)}
+.chip:focus-visible,.btn:focus-visible,.tools input:focus-visible,.item input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:0 0 8px;display:flex;justify-content:space-between;gap:10px}
+.card h3 small{font:500 14px Barlow,sans-serif;color:var(--mute);white-space:nowrap}
+.card.plan{border-style:dashed;border-color:var(--gold)}
+.item{display:grid;grid-template-columns:28px 40px minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.ic{width:40px;height:40px;border-radius:10px;background:var(--deep);display:grid;place-items:center}
+.ic svg,.hic svg{width:26px;height:26px;fill:none;stroke:var(--teal);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.plan .ic svg{stroke:var(--gold)}
+.hic{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--deep);vertical-align:middle;margin-right:8px}
+.hic svg{width:22px;height:22px;stroke:var(--pink)}
+.item:first-of-type{border-top:0}
+.item input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--pink);cursor:pointer}
+.item label{cursor:pointer}
+.item b{font-weight:600}
+.item span{display:block;color:var(--mute);font-size:14px}
+.item.done b{text-decoration:line-through;text-decoration-color:var(--pink);color:var(--mute)}
+.empty{color:var(--mute);padding:20px 0}
+.wt{font-style:normal;color:var(--mute);font-size:14px;white-space:nowrap;text-align:right}
+.plan .wt{color:var(--gold);font-weight:600}
+.buy{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.bbtn{font:600 15px Barlow,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--gold);background:var(--gold);color:var(--deep);cursor:pointer}
+.bbtn:hover{filter:brightness(1.1)}
+.new{color:var(--gold)!important;font-weight:600}
+.undo{font:inherit;color:var(--teal);background:none;border:0;padding:4px 2px;text-decoration:underline;cursor:pointer;min-height:32px}
+.bbtn:focus-visible,.undo:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.foot{color:var(--mute);font-size:13px;margin-top:14px}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+</style>
+<main class="band"><div class="wrap">
+  <h2>Inventory</h2>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search gear, e.g. tippet, Guideline, hammock" aria-label="Search gear">
+    <button class="btn" id="reset" type="button">Clear packed</button>
+  </div>
+  <div class="tools" id="chips" role="group" aria-label="Filter by category"></div>
+  <div class="grid" id="list"></div>
+  <p class="foot">Weights marked ≈ are estimates; the rest are from the maker or shop. Prices for planned items were checked 10 December 2026; euro prices are converted at about 11 kr. The tent price is the Lanshan 2 and the packraft price is a new Alpacka Caribou on sale.</p>
+</div></main>
+
+<footer class="band"><div class="wrap">Updated 9 December 2026. Packed ticks are saved in this browser only.</div></footer>
+
+<script>
+{
+const rods=[
+  {name:"Guideline Stoked 9′ #5",reel:"Guideline Favo #46",line:"RIO Premier Dart V2.0 WF5F",use:"All-round: nymphs, streamers, wind",cm:274,col:"#e7b53c"},
+  {name:"Vision Rivermaniac #4",reel:"Lamson Guru S 3+ Blackout",line:"RIO Premier Technical Trout WF4F",use:"Delicate dry fly",cm:274,col:"#8fd0c0"},
+  {name:"Shimano STC AX 2.10–2.40 m, 7–21 g",reel:"Shimano Nasci FC 2500",line:"PowerPro braid 0.15 mm",use:"Spinning: DUO Ryuki wobblers",cm:240,col:"#ff6f7d"},
+  {name:"Lawson Explorer G4 9′, 7–20 g",reel:"Planned: Shimano Nasci FD 2500",line:"Planned: Kairiki 8+ 0.10 mm",use:"Travel spinning rod",cm:274,col:"#c9a0ff"}
+];
+const lures=[
+  {n:"Pink/red, parr marks",b:"#e8556a",t:"#f3a07a",s:"#3b1a3d",d:1,w:1},
+  {n:"Pink/red, parr marks",b:"#e8556a",t:"#f3a07a",s:"#3b1a3d",d:1,w:1},
+  {n:"Gold back, blue holo sides",b:"#d9a52a",t:"#7aa7e8",s:null,d:0,w:1.15,note:"largest"},
+  {n:"Purple ghost, chartreuse throat",b:"#8a7aa8",t:"#d8e65a",s:null,d:0,w:1},
+  {n:"Silver/olive, orange belly",b:"#8b9a6a",t:"#f08a3c",s:null,d:0,w:1},
+  {n:"Gold, dark spots",b:"#c99a2e",t:"#efd27a",s:"#4a3216",d:1,w:.85,note:"smallest"}
+];
+const cats=[
+  {c:"Fly fishing",items:[
+    ["Guideline Stoked 9′ #5","Favo #46 reel, RIO Premier Dart V2.0 WF5F"],
+    ["Vision Rivermaniac #4","Dry-fly rod. Lamson Guru S-Series 3+ Blackout, RIO Premier Technical Trout WF4F"]]},
+  {c:"Spinning",items:[
+    ["Lawson Explorer G4","9′, 7–20 g, 4-piece travel spinning rod"],
+    ["Shimano STC AX Multi Length","2.10–2.40 m, 7–21 g, 5-piece travel rod"],
+    ["Shimano Nasci FC 2500","Pre-spooled PowerPro braid 0.15 mm"],
+    ["DUO Spearhead Ryuki × 6","Five 70S and one 60S: 2 pink/red, gold/blue, purple ghost, silver/orange, spotted gold"]]},
+  {c:"Wading & clothing",items:[
+    ["Guideline Laxa waders",""],
+    ["Pool 12 Enduo wading boots","Felt sole: dry fully and disinfect between watercourses"],
+    ["Lawson fly vest","Current vest"],
+    ["O'Pros wading belt","Fish Camo"],
+    ["Newline Blaze sport glasses","Polarized, category 3, interchangeable lenses, Black/Red"],
+    ["Lamar clip-on polarized glasses","Yellow lens, for dusk, overcast and shade"],
+    ["Lawson mosquito hat","Camo, with head net"],
+    ["Jacket","Outer shell for rain and wind"]]},
+  {c:"Navigation & safety",items:[
+    ["Garmin Alpha 200 Plus","Handheld GPS with inReach satellite messaging and SOS"],
+    ["Biltema first-aid kit","Førstehjelpsskrin"],
+    ["Knives",""],
+    ["Power bank",""],
+    ["Mosquito repellent",""],
+    ["Tear-Aid Repair Kit Type A","Patches for waders, tent, hammock and dry bags"],
+    ["Measuring tape","For checking size limits"],
+    ["Fire-starting kit",""]]},
+  {c:"Transport",items:[
+    ["E-bike","For getting to the river and forest lakes"],
+    ["Vaude Aqua Back Plus pannier set","Red, waterproof rear bike bags"]]},
+  {c:"Landing",items:[
+    ["Rapala wading net","35 × 45 cm opening, rubberized mesh"],
+    ["Dr Slick magnetic net keeper","With bungee cord"]]},
+  {c:"Tackle & storage",items:[
+    ["RIO Powerflex tippet 3X","0.203 mm"],
+    ["RIO Powerflex tippet 4X","0.178 mm"],
+    ["RIO Powerflex tippet 5X","0.152 mm"],
+    ["RIO Powerflex tippet 6X","0.127 mm"],
+    ["Tapered leaders","For the fly rods"],
+    ["Fluorocarbon","Leader material"],
+    ["Strike indicators","For indicator nymphing"],
+    ["Split shot",""],
+    ["Retractor","For the forceps"],
+    ["Orvis Flip Focal","Clip-on cap magnifier for tying knots and small flies"],
+    ["Scientific Anglers Switch tippet holder","Red"],
+    ["Guideline Forceps Trout","Hook removal and barb crushing"],
+    ["FLY Slim Fly Box × 20","6 compartments, 95 × 62 × 13 mm, magnetic"],
+    ["Mikado Magnetic Box × 3","14.5 × 10.5 × 2 cm, for streamers"]]},
+  {c:"Floatants & line care",items:[
+    ["Tiemco Shimazaki Dry-Shake","Powder: dries and re-floats wet CDC and dry flies"],
+    ["Loon Aquel","Gel floatant: dress dry flies before the first cast"],
+    ["HND Liquid Floatant","High N Dry Fishing: dip-in liquid floatant"],
+    ["Tiemco Fly Line Revitalizer","Clean and slick up fly lines"]]},
+  {c:"Packs",items:[
+    ["Osprey Stratos 44","Overnight and mountain trips"],
+    ["Dry bags","For sleeping bag and spare clothes"]]},
+  {c:"Camping",items:[
+    ["Grand Trunk Skeeter Beeter XT","Hammock with bug net, Forest Green"],
+    ["Grand Trunk 360 ThermaQuilt","Red/Crimson"],
+    ["Grand Trunk Trunk Straps","Orange"],
+    ["Ticket To The Moon Original","Hammock, no bug net"],
+    ["Mountain Equipment Aerostat Down 7.0","Wide Regular, R-value 5, 840 g"],
+    ["Mammut Relax Down Bag 0C","Down sleeping bag"],
+    ["Stormberg Alu Foldable Sleeping Mat","Green"],
+    ["Stormberg Flekkefjord trekking poles","65–135 cm, flip locks"],
+    ["Staal Polarlys 500","Headlamp"],
+    ["Eagle Products mini burner","Gas stove, 49 g, 3300 W"],
+    ["Bialetti Moka Express","130 ml stovetop coffee maker"],
+    ["Camping mug",""],
+    ["Sea to Summit Frontier UL Collapsible Kettle","Bone White, folds flat"],
+    ["Stanley Adventure frying pan set","Green, 9 pieces"],
+    ["Dawn Deer titanium utensil set","3-in-1 spork, long spoon and tongs"],
+    ["Ultralight trowel","Backpacking shovel with long handle"],
+    ["Straw water filter","Hollow fiber, 0.01 micron, reusable"],
+    ["Eagle Products camp chair","With truge feet, olive green"]]},
+  {c:"Planned",plan:1,items:[
+    ["Guideline Experience Vest","To replace the Lawson vest. About €170 at ADH"],
+    ["Guideline 21 L zipper backpack","Experience WP Zip 21, Smoke Grey. 1,699 kr at Skitt Fiske"],
+    ["Guideline Laxa 3.0 Traction wading boots","Rubber sole with factory-fitted studs"],
+    ["Shimano Nasci FD 2500","Reel for the Lawson Explorer G4. New in box on FINN 1,200 kr"],
+    ["Shimano Kairiki 8+ braid","0.10 mm, 150 m, grey, for the Nasci FD"],
+    ["Packraft","Model not chosen. Used from about 5,000 kr; new Alpacka Caribou about €940 on sale"],
+    ["#7 for sea trout and streamers","Guideline Embrace 9′ #7 kit. Rivermaniac stops at #6"],
+    ["Tent","Comparing 3F UL Lanshan 2, Helsport Ringstind Superlight 1"]]}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ICONS=[
+  [/first-aid|førstehjelp/i,"aid"],[/garmin|gps/i,"gps"],[/bike|pannier/i,"bike"],[/headlamp|polarlys/i,"light"],
+  [/burner|kettle|mug|bialetti|pan set|utensil|filter|trowel/i,"cook"],[/sleeping bag|down bag/i,"sleep"],[/\bmat\b|aerostat|chair/i,"sleep"],
+  [/hammock|skeeter|thermaquilt|trunk straps|ticket to the moon/i,"hammock"],[/tent|packraft/i,"tent"],
+  [/stratos|backpack|dry bag|vest/i,"pack"],[/glasses/i,"glasses"],[/boot/i,"boot"],[/wader|belt|jacket|hat/i,"wader"],
+  [/\bnet\b/i,"net"],[/box/i,"box"],[/tippet|leader|fluorocarbon|braid|kairiki/i,"spool"],
+  [/forceps|retractor|knife|knives|focal|split shot|indicator|tape|tear-aid|fire/i,"tool"],
+  [/shake|aquel|floatant|revitalizer|repellent/i,"bottle"],[/ryuki|lure/i,"lure"],[/reel|nasci/i,"reel"],
+  [/rod|rivermaniac|stoked|stc|lawson explorer|#7|trekking/i,"rod"],[/power bank/i,"light"]
+];
+const iconFor=n=>{for(const [r,k] of ICONS)if(r.test(n))return k;return "gear"};
+const CATICON={"Fly fishing":"rod","Spinning":"lure","Wading & clothing":"wader","Navigation & safety":"gps","Transport":"bike","Landing":"net","Tackle & storage":"box","Floatants & line care":"bottle","Packs":"pack","Camping":"hammock","Planned":"tent"};
+const use=k=>`<svg aria-hidden="true"><use href="#i-${k}"/></svg>`;
+// Weights in grams. true = estimate (shown with ≈); false = from the maker or shop.
+const W={
+"Guideline Stoked 9′ #5":[94,false],"Vision Rivermaniac #4":[72,false],
+"Lawson Explorer G4":[160,true],"Shimano STC AX Multi Length":[150,true],"Shimano Nasci FC 2500":[240,true],"DUO Spearhead Ryuki × 6":[50,true],
+"Guideline Laxa waders":[1100,true],"Pool 12 Enduo wading boots":[1300,true],"Lawson fly vest":[450,true],"O'Pros wading belt":[100,true],
+"Newline Blaze sport glasses":[30,true],"Lamar clip-on polarized glasses":[15,true],"Lawson mosquito hat":[80,true],"Jacket":[500,true],
+"Garmin Alpha 200 Plus":[280,false],"Biltema first-aid kit":[200,true],"Knives":[150,true],"Power bank":[300,true],"Mosquito repellent":[100,true],
+"Tear-Aid Repair Kit Type A":[20,true],"Measuring tape":[30,true],"Fire-starting kit":[60,true],
+"Vaude Aqua Back Plus pannier set":[2120,false],
+"Rapala wading net":[450,true],"Dr Slick magnetic net keeper":[60,true],
+"RIO Powerflex tippet 3X":[15,true],"RIO Powerflex tippet 4X":[15,true],"RIO Powerflex tippet 5X":[15,true],"RIO Powerflex tippet 6X":[15,true],
+"Tapered leaders":[30,true],"Fluorocarbon":[30,true],"Strike indicators":[20,true],"Split shot":[20,true],"Retractor":[20,true],"Orvis Flip Focal":[30,true],
+"Scientific Anglers Switch tippet holder":[40,true],"Guideline Forceps Trout":[40,true],"FLY Slim Fly Box × 20":[800,true],"Mikado Magnetic Box × 3":[300,true],
+"Tiemco Shimazaki Dry-Shake":[40,true],"Loon Aquel":[40,true],"HND Liquid Floatant":[80,true],"Tiemco Fly Line Revitalizer":[25,true],
+"Osprey Stratos 44":[1600,true],"Dry bags":[100,true],
+"Grand Trunk Skeeter Beeter XT":[900,true],"Grand Trunk 360 ThermaQuilt":[1000,true],"Grand Trunk Trunk Straps":[300,true],"Ticket To The Moon Original":[550,true],
+"Mountain Equipment Aerostat Down 7.0":[840,false],"Mammut Relax Down Bag 0C":[960,false],"Stormberg Alu Foldable Sleeping Mat":[250,true],
+"Stormberg Flekkefjord trekking poles":[560,false],"Staal Polarlys 500":[100,true],"Eagle Products mini burner":[49,false],"Bialetti Moka Express":[300,true],
+"Camping mug":[120,true],"Sea to Summit Frontier UL Collapsible Kettle":[201,false],"Stanley Adventure frying pan set":[550,true],
+"Dawn Deer titanium utensil set":[40,true],"Ultralight trowel":[50,true],"Straw water filter":[60,true],"Eagle Products camp chair":[1020,false]
+};
+// Planned prices in kr. null = not chosen yet.
+const P={
+"Guideline Experience Vest":1900,"Guideline 21 L zipper backpack":1699,"Guideline Laxa 3.0 Traction wading boots":2099,"Shimano Nasci FD 2500":1200,
+"Shimano Kairiki 8+ braid":200,"Packraft":10500,"#7 for sea trout and streamers":3499,"Tent":1551
+};
+const PRESETS=[
+ {k:"evening",t:"Evening on Drammenselva",d:"Fly fishing at Åmot, wading to dusk",items:["Guideline Stoked 9′ #5","Vision Rivermaniac #4","Guideline Laxa waders","Pool 12 Enduo wading boots","Lawson fly vest","O'Pros wading belt","Newline Blaze sport glasses","Lamar clip-on polarized glasses","Lawson mosquito hat","Jacket","Rapala wading net","Dr Slick magnetic net keeper","RIO Powerflex tippet 4X","RIO Powerflex tippet 5X","RIO Powerflex tippet 6X","Tapered leaders","Strike indicators","Split shot","Retractor","Orvis Flip Focal","Scientific Anglers Switch tippet holder","Guideline Forceps Trout","Tiemco Shimazaki Dry-Shake","Loon Aquel","Staal Polarlys 500","Mosquito repellent","Knives"]},
+ {k:"ryuki",t:"Ryuki day",d:"Spinning from the bank, light kit",items:["Shimano STC AX Multi Length","Shimano Nasci FC 2500","DUO Spearhead Ryuki × 6","Fluorocarbon","Newline Blaze sport glasses","Rapala wading net","Dr Slick magnetic net keeper","Guideline Forceps Trout","Measuring tape","Knives","Jacket","Biltema first-aid kit","Power bank"]},
+ {k:"mountain",t:"Overnight in the mountains",d:"On foot, sleeping on the ground",items:["Vision Rivermaniac #4","Shimano STC AX Multi Length","Shimano Nasci FC 2500","DUO Spearhead Ryuki × 6","Fluorocarbon","RIO Powerflex tippet 5X","RIO Powerflex tippet 6X","Tapered leaders","Guideline Forceps Trout","Tiemco Shimazaki Dry-Shake","Rapala wading net","Newline Blaze sport glasses","Lawson mosquito hat","Jacket","Osprey Stratos 44","Dry bags","Mountain Equipment Aerostat Down 7.0","Mammut Relax Down Bag 0C","Stormberg Flekkefjord trekking poles","Eagle Products mini burner","Sea to Summit Frontier UL Collapsible Kettle","Camping mug","Dawn Deer titanium utensil set","Straw water filter","Ultralight trowel","Staal Polarlys 500","Garmin Alpha 200 Plus","Biltema first-aid kit","Knives","Power bank","Fire-starting kit","Tear-Aid Repair Kit Type A","Mosquito repellent"]},
+ {k:"bike",t:"Bike and hammock trip",d:"E-bike with panniers, overnight in the forest",items:["Guideline Stoked 9′ #5","Shimano STC AX Multi Length","Shimano Nasci FC 2500","DUO Spearhead Ryuki × 6","Fluorocarbon","Tapered leaders","RIO Powerflex tippet 4X","RIO Powerflex tippet 5X","Guideline Forceps Trout","Rapala wading net","Guideline Laxa waders","Pool 12 Enduo wading boots","Newline Blaze sport glasses","Lawson mosquito hat","Jacket","Vaude Aqua Back Plus pannier set","Dry bags","Grand Trunk Skeeter Beeter XT","Grand Trunk 360 ThermaQuilt","Grand Trunk Trunk Straps","Mammut Relax Down Bag 0C","Eagle Products mini burner","Sea to Summit Frontier UL Collapsible Kettle","Bialetti Moka Express","Camping mug","Stanley Adventure frying pan set","Dawn Deer titanium utensil set","Straw water filter","Ultralight trowel","Eagle Products camp chair","Staal Polarlys 500","Garmin Alpha 200 Plus","Biltema first-aid kit","Knives","Power bank","Fire-starting kit","Mosquito repellent"]}
+];
+const kg=g=>(g/1000).toLocaleString("nb-NO",{minimumFractionDigits:1,maximumFractionDigits:1});
+const kr=n=>n.toLocaleString("nb-NO");
+const BKEY="gearlist-bought-v1";
+let bought={};
+try{bought=JSON.parse(localStorage.getItem(BKEY)||"{}")||{}}catch(e){bought={}}
+const saveB=()=>{try{localStorage.setItem(BKEY,JSON.stringify(bought))}catch(e){}};
+let activePreset="";
+const KEY="gearlist-packed-v1";
+let packed={};
+try{packed=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){packed={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(packed))}catch(e){}};
+let filter="All",query="";
+const idOf=(c,n)=>(c+"-"+n).toLowerCase().replace(/[^a-z0-9]+/g,"-");
+
+const svg=document.getElementById("rods");
+const draw=()=>{
+  const W=svg.clientWidth,H=svg.clientHeight,narrow=W<520;
+  const L=16,R=W-16,maxCm=274,rowH=H/rods.length;
+  let out="";
+  rods.forEach((r,i)=>{
+    const y=rowH*i+rowH*.58,len=(R-L-40)*(r.cm/maxCm),x0=L+30,x1=x0+len;
+    const rx=x0+len*.07,rr=Math.min(rowH*.2,22);
+    out+=`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${r.col}" stroke-width="5" stroke-linecap="round" opacity=".35"/>`;
+    out+=`<path d="M${x0} ${y-3.5} L${x1} ${y-.6} L${x1} ${y+.6} L${x0} ${y+3.5} Z" fill="${r.col}"/>`;
+    out+=`<rect x="${x0-18}" y="${y-6}" width="${len*.12}" height="12" rx="6" fill="#c9a77a"/>`;
+    for(let g=1;g<7;g++){const gx=x0+len*(.2+g*.12);out+=`<circle cx="${gx}" cy="${y+5}" r="2.2" fill="none" stroke="${r.col}" stroke-width="1.2"/>`}
+    out+=`<circle cx="${rx}" cy="${y+rr+3}" r="${rr}" fill="#0a1f1c" stroke="${r.col}" stroke-width="3"/><circle cx="${rx}" cy="${y+rr+3}" r="${rr*.45}" fill="${r.col}" opacity=".5"/>`;
+    const tx=rx+rr+10;
+    out+=`<text x="${x0-18}" y="${y-14}" fill="#e8f0ea" font-size="${narrow?15:18}" font-weight="600">${esc(narrow?r.name.split(" ").slice(0,3).join(" "):r.name)}</text>`;
+    out+=`<text x="${tx}" y="${y+24}" fill="#a9c2b8" font-size="14">${esc(narrow?r.reel:r.reel+" · "+r.line)}</text>`;
+    if(!narrow)out+=`<text x="${x1}" y="${y-14}" fill="${r.col}" font-size="14" text-anchor="end">${esc(r.use)}</text>`;
+  });
+  svg.innerHTML=out;
+};
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+document.getElementById("lures").innerHTML=lures.map((l,i)=>{
+  const sc=l.w,spots=l.s?[40,58,76,94,112].map((x,k)=>`<circle cx="${x}" cy="${22+(k%2)*6}" r="3.2" fill="${l.s}"/>`).join(""):"";
+  return `<div class="lure"><svg viewBox="0 0 180 56" aria-hidden="true"><g transform="translate(${90-90*sc} ${28-28*sc}) scale(${sc})">
+  <defs><linearGradient id="g${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${l.b}"/><stop offset="1" stop-color="${l.t}"/></linearGradient></defs>
+  <path d="M150 22 L166 26 L150 31 Z" fill="#cfe3ec" opacity=".8"/>
+  <path d="M14 28 C30 8 120 6 150 24 C150 30 150 30 150 30 C120 46 30 46 14 28 Z" fill="url(#g${i})"/>
+  <path d="M30 20 C70 12 120 14 146 24" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"/>
+  ${spots}<circle cx="138" cy="25" r="4" fill="#fff"/><circle cx="139" cy="25" r="2" fill="#111"/>
+  <path d="M8 28 L14 22 L14 34 Z" fill="${l.b}"/></g></svg>
+  <p><b>${esc(l.n)}</b>${l.note?" · "+esc(l.note):""}</p></div>`}).join("");
+
+const chips=document.getElementById("chips");
+const allCats=["All",...cats.map(c=>c.c)];
+const renderChips=()=>{chips.innerHTML=allCats.map(c=>`<button type="button" class="chip" data-c="${esc(c)}" aria-pressed="${c===filter}">${esc(c)}</button>`).join("")};
+const list=document.getElementById("list");
+const nameToCat={};cats.forEach(c=>c.items.forEach(([n])=>{if(!c.plan)nameToCat[n]=c.c}));
+const presetWeight=p=>p.items.reduce((a,n)=>a+(W[n]?W[n][0]:0),0);
+const renderPresets=()=>{document.getElementById("presets").innerHTML=PRESETS.map(p=>`<button type="button" class="preset" data-k="${p.k}" aria-pressed="${p.k===activePreset}"><b>${esc(p.t)}</b><span>${esc(p.d)}</span><em>${p.items.length} items · ≈ ${kg(presetWeight(p))} kg</em></button>`).join("")};
+const TARGET={"Guideline Experience Vest":"Wading & clothing","Guideline 21 L zipper backpack":"Packs","Guideline Laxa 3.0 Traction wading boots":"Wading & clothing","Shimano Nasci FD 2500":"Spinning","Shimano Kairiki 8+ braid":"Spinning","Packraft":"Transport","Dedicated dry-fly rod":"Fly fishing","#7 for sea trout and streamers":"Fly fishing","Tent":"Camping"};
+const view=()=>{
+  const out=cats.map(c=>({c:c.c,plan:c.plan,items:c.items.filter(([n])=>!(c.plan&&bought[idOf(c.c,n)])).map(([n,d])=>[n,d,false])}));
+  const planCat=cats.find(c=>c.plan);
+  planCat.items.forEach(([n,d])=>{if(!bought[idOf(planCat.c,n)])return;const t=out.find(c=>c.c===(TARGET[n]||"Camping"));t.items.push([n,d,true]);nameToCat[n]=t.c});
+  return out;
+};
+const render=()=>{
+  const q=query.trim().toLowerCase();
+  const V=view();
+  let html="",total=0,done=0,grams=0,budget=0,unpriced=0;
+  V.forEach(cat=>{cat.items.forEach(([n])=>{
+    if(cat.plan){if(P[n])budget+=P[n];else unpriced++;return}
+    total++;if(packed[idOf(cat.c,n)]){done++;if(W[n])grams+=W[n][0]}})});
+  V.forEach(cat=>{
+    if(filter!=="All"&&filter!==cat.c)return;
+    const rows=cat.items.filter(([n,d])=>!q||(n+" "+d+" "+cat.c).toLowerCase().includes(q));
+    if(!rows.length&&!cat.plan)return;
+    let extra=`${cat.items.length} ${cat.items.length===1?"item":"items"}`;
+    if(cat.plan)extra=`${kr(budget)} kr left${unpriced?` + ${unpriced} unpriced`:""}`;
+    else{const cw=cat.items.reduce((a,[n])=>a+(W[n]?W[n][0]:0),0);if(cw)extra+=` · ≈ ${kg(cw)} kg`}
+    html+=`<section class="card${cat.plan?" plan":""}"><h3><span><span class="hic">${use(CATICON[cat.c]||"gear")}</span>${esc(cat.c)}</span><small>${extra}</small></h3>`+
+      (cat.plan&&!cat.items.length?`<p class="empty">Everything on the list is bought.</p>`:"")+
+      rows.map(([n,d,moved])=>{
+        if(cat.plan){const pid=idOf(cat.c,n);
+          return `<div class="item"><span></span><span class="ic">${use(iconFor(n))}</span><div><b>${esc(n)}</b>${d?`<span>${esc(d)}</span>`:""}</div><div class="buy"><i class="wt">${esc(P[n]?kr(P[n])+" kr":"price not set")}</i><button type="button" class="bbtn" data-buy="${pid}">Bought</button></div></div>`}
+        const id=idOf(cat.c,n),on=!!packed[id];
+        const meta=W[n]?`${W[n][1]?"≈ ":""}${W[n][0]>=1000?kg(W[n][0])+" kg":W[n][0]+" g"}`:"";
+        const pid=moved?idOf(cats.find(c=>c.plan).c,n):"";
+        return `<div class="item${on?" done":""}"><input type="checkbox" id="${id}" data-id="${id}"${on?" checked":""} aria-label="Packed: ${esc(n)}"><span class="ic">${use(iconFor(n))}</span><label for="${id}"><b>${esc(n)}</b>${d?`<span>${esc(d)}</span>`:""}${moved?`<span class="new">New · <button type="button" class="undo" data-unbuy="${pid}">Undo</button></span>`:""}</label><i class="wt">${esc(meta)}</i></div>`}).join("")+`</section>`;
+  });
+  list.innerHTML=html||`<p class="empty">No gear matches “${esc(query)}”.</p>`;
+  document.getElementById("tItems").textContent=total;
+  document.getElementById("tPacked").textContent=done;
+  document.getElementById("tKg").textContent=kg(grams);
+  document.getElementById("tBudget").textContent=kr(budget);
+  document.getElementById("wKg").textContent=`≈ ${kg(grams)} kg`;
+  document.getElementById("wBar").style.width=Math.min(100,grams/15000*100)+"%";
+  document.getElementById("wNote").textContent=grams>15000?"Heavy: over 15 kg":"Scale: 15 kg";
+  renderPresets();
+};
+chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;filter=b.dataset.c;renderChips();render()});
+list.addEventListener("change",e=>{const id=e.target.dataset.id;if(!id)return;if(e.target.checked)packed[id]=1;else delete packed[id];activePreset="";save();render()});
+list.addEventListener("click",e=>{const b=e.target.closest("[data-buy],[data-unbuy]");if(!b)return;e.preventDefault();if(b.dataset.buy)bought[b.dataset.buy]=1;else delete bought[b.dataset.unbuy];saveB();render()});
+document.getElementById("presets").addEventListener("click",e=>{const b=e.target.closest(".preset");if(!b)return;const p=PRESETS.find(x=>x.k===b.dataset.k);if(!p)return;packed={};p.items.forEach(n=>{if(nameToCat[n])packed[idOf(nameToCat[n],n)]=1});activePreset=p.k;save();filter="All";renderChips();render()});
+document.getElementById("q").addEventListener("input",e=>{query=e.target.value;render()});
+document.getElementById("reset").addEventListener("click",()=>{packed={};activePreset="";save();render()});
+renderChips();render();
+}
+</script>
+</body>
+</html>
