@@ -234,6 +234,7 @@ h2{font-size:clamp(26px,3vw,32px);margin-bottom:12px}
 .wt{font-style:normal;color:var(--mute);font-size:14px;white-space:nowrap;text-align:right}
 .plan .wt{color:var(--gold);font-weight:600}
 .buy{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.pj{font:600 14px Barlow,sans-serif;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--gold);color:var(--gold);text-decoration:none}
 .bbtn{font:600 15px Barlow,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--gold);background:var(--gold);color:var(--deep);cursor:pointer}
 .bbtn:hover{filter:brightness(1.1)}
 .new{color:var(--gold)!important;font-weight:600}
@@ -423,6 +424,9 @@ const P={
 "Guideline Experience Vest":1900,"Guideline 21 L zipper backpack":1699,"Guideline Laxa 3.0 Traction wading boots":2099,"Shimano Nasci FD 2500":1200,
 "Shimano Kairiki 8+ braid":200,"Packraft":10500,"#7 for sea trout and streamers":3499,"Tent":1551
 };
+const PRICED="10.12.2026";
+const PJ={"Guideline Experience Vest":"Guideline Experience Vest","Guideline 21 L zipper backpack":"Guideline Experience WP Zip 21","Guideline Laxa 3.0 Traction wading boots":"Guideline Laxa 3.0 Traction","Shimano Nasci FD 2500":"Shimano Nasci FD 2500","Shimano Kairiki 8+ braid":"Shimano Kairiki 8 0.10","Packraft":"packraft","#7 for sea trout and streamers":"Guideline Embrace #7","Tent":"Lanshan 2"};
+const pjUrl=n=>"https://www.prisjakt.no/search?search="+encodeURIComponent(PJ[n]||n);
 const PRESETS=[
  {k:"evening",place:"weather.drammenselva_amot",t:"Evening on Drammenselva",d:"Fly fishing at Åmot, wading to dusk",items:["Guideline Stoked 9′ #5","Vision Rivermaniac #4","Guideline Laxa waders","Pool 12 Enduo wading boots","Lawson fly vest","O'Pros wading belt","Newline Blaze sport glasses","Lamar clip-on polarized glasses","Lawson mosquito hat","Jacket","Rapala wading net","Dr Slick magnetic net keeper","RIO Powerflex tippet 4X","RIO Powerflex tippet 5X","RIO Powerflex tippet 6X","Tapered leaders","Strike indicators","Split shot","Retractor","Orvis Flip Focal","Scientific Anglers Switch tippet holder","Guideline Forceps Trout","Tiemco Shimazaki Dry-Shake","Loon Aquel","Staal Polarlys 500","Mosquito repellent","Knives"]},
  {k:"ryuki",place:"weather.drammenselva_amot",t:"Ryuki day",d:"Spinning from the bank, light kit",items:["Shimano STC AX Multi Length","Shimano Nasci FC 2500","DUO Spearhead Ryuki × 6","Fluorocarbon","Newline Blaze sport glasses","Rapala wading net","Dr Slick magnetic net keeper","Guideline Forceps Trout","Measuring tape","Knives","Jacket","Biltema first-aid kit","Power bank"]},
@@ -523,10 +527,10 @@ const render=()=>{
     total++;if(packed[idOf(cat.c,n)]){done++;if(W[n])grams+=W[n][0]}})});
   V.forEach(cat=>{
     if(cat.plan){
-      buy+=`<section class="card plan"><h3><span><span class="hic">${use("tent")}</span>Planned</span><small>${kr(budget)} kr left${unpriced?` + ${unpriced} unpriced`:""}</small></h3>`+
+      buy+=`<section class="card plan"><h3><span><span class="hic">${use("tent")}</span>Planned</span><small>${kr(budget)} kr left${unpriced?` + ${unpriced} unpriced`:""} · prices ${PRICED}</small></h3>`+
         (!cat.items.length?`<p class="empty">Everything on the list is bought.</p>`:"")+
         cat.items.map(([n,d])=>{const pid=idOf(cat.c,n);
-          return `<div class="item"><span></span><span class="ic">${icOf(n)}</span><div><b>${esc(n)}</b>${d?`<span>${esc(d)}</span>`:""}</div><div class="buy"><i class="wt">${esc(P[n]?kr(P[n])+" kr":"price not set")}</i><button type="button" class="bbtn" data-buy="${pid}">Bought</button></div></div>`}).join("")+`</section>`;
+          return `<div class="item"><span></span><span class="ic">${icOf(n)}</span><div><b>${esc(n)}</b>${d?`<span>${esc(d)}</span>`:""}</div><div class="buy"><i class="wt">${esc(P[n]?kr(P[n])+" kr":"price not set")}</i><a class="pj" href="${pjUrl(n)}" target="_blank" rel="noopener">Prisjakt</a><button type="button" class="bbtn" data-buy="${pid}">Bought</button></div></div>`}).join("")+`</section>`;
       return;
     }
     if(filter!=="All"&&filter!==cat.c)return;
