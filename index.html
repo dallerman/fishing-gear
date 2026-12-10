@@ -588,7 +588,7 @@ renderChips();render();
 
 // ---- Weather ----
 const getHass=()=>{try{const host=window.parent&&window.parent!==window?window.parent.document.querySelector("home-assistant"):null;return host&&host.hass||null}catch(e){return null}};
-const COORD={"weather.drammenselva_amot":[59.89,9.91],"weather.finnemarka":[59.82,10.05]};
+const COORD={"weather.drammenselva_amot":[59.89,9.91],"weather.finnemarka":[59.82,10.05],"weather.atnsjoen":[61.875,10.177]};
 const RAD=Math.PI/180;
 const sunPair=(day,lat,lon,alt)=>{
   const jd=Math.floor(day.getTime()/86400000+2440587.5-0.5)+0.5;
@@ -634,10 +634,11 @@ const renderTripWx=()=>{
   el.innerHTML=`<div class="wxcard"><h3>Weather at ${esc(pl.name)}</h3><div class="days">${f.map(d=>`<div class="day"><div class="dn">${esc(dayName(d.datetime))}</div>${symFor(d.condition)}<div class="t">${fmt(d.temperature)}° <small>${fmt(d.templow)}°</small></div><div class="m"><span>${Number(d.precipitation||0).toLocaleString("nb-NO")} mm</span><span>${ms(d.wind_speed)} m/s</span></div></div>`).join("")}</div><div class="sunline">${sd.s.rise?`Sunrise ${hm(sd.s.rise)} · sunset ${hm(sd.s.set)} · golden hour ${esc(sd.golden)}`:""}</div></div>`;
 };
 
-const WX_PLACES=[{id:"weather.drammenselva_amot",name:"Drammenselva, Åmot"},{id:"weather.finnemarka",name:"Finnemarka"}];
+const WX_PLACES=[{id:"weather.drammenselva_amot",name:"Drammenselva, Åmot"},{id:"weather.finnemarka",name:"Finnemarka"},{id:"weather.atnsjoen",name:"Atnsjøen"}];
 // Snapshot from Home Assistant (Met.no), used when live data is not available.
 const WX_SNAPSHOT={at:"2026-12-10T19:25:00+01:00",data:{
 "weather.drammenselva_amot":[{datetime:"2026-12-10T11:00:00+00:00",condition:"partlycloudy",temperature:-7.4,templow:-9.6,precipitation:0,wind_speed:9.4,wind_bearing:155},{datetime:"2026-12-11T11:00:00+00:00",condition:"partlycloudy",temperature:-6.1,templow:-11.2,precipitation:0,wind_speed:5.4,wind_bearing:86},{datetime:"2026-12-12T11:00:00+00:00",condition:"partlycloudy",temperature:-8.3,templow:-12.7,precipitation:0,wind_speed:3.2,wind_bearing:77}],
+"weather.atnsjoen":[{datetime:"2026-12-10T11:00:00+00:00",condition:"cloudy",temperature:-2.4,templow:-2.8,precipitation:0.3,wind_speed:7.2,wind_bearing:305},{datetime:"2026-12-11T11:00:00+00:00",condition:"partlycloudy",temperature:-2.6,templow:-7.3,precipitation:0.2,wind_speed:14.4,wind_bearing:293},{datetime:"2026-12-12T11:00:00+00:00",condition:"cloudy",temperature:-5.8,templow:-14.4,precipitation:0,wind_speed:6.1,wind_bearing:118}],
 "weather.finnemarka":[{datetime:"2026-12-10T11:00:00+00:00",condition:"clear-night",temperature:-0.7,templow:-1.6,precipitation:0,wind_speed:12.2,wind_bearing:249},{datetime:"2026-12-11T11:00:00+00:00",condition:"partlycloudy",temperature:0.7,templow:-4.8,precipitation:0,wind_speed:18.4,wind_bearing:348},{datetime:"2026-12-12T11:00:00+00:00",condition:"partlycloudy",temperature:-3.9,templow:-8,precipitation:0,wind_speed:7.6,wind_bearing:354}]}};
 const SUN='<circle cx="26" cy="22" r="9" fill="#e7b53c"/><g stroke="#e7b53c" stroke-width="2.5" stroke-linecap="round"><path d="M26 6v4M26 34v4M10 22h4M38 22h4M14.7 10.7l2.8 2.8M34.5 30.5l2.8 2.8M14.7 33.3l2.8-2.8M34.5 13.5l2.8-2.8"/></g>';
 const MOON='<path d="M30 9a12 12 0 1 0 9 19A10 10 0 0 1 30 9z" fill="#c9d6ff"/>';
