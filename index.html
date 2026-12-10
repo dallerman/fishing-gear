@@ -380,7 +380,7 @@ const cats=[
     ["Guideline Laxa 3.0 Traction wading boots","Rubber sole with factory-fitted studs"],
     ["Shimano Nasci FD 2500","Reel for the Lawson Explorer G4. New in box on FINN 1,200 kr"],
     ["Shimano Kairiki 8+ braid","0.10 mm, 150 m, green, for the Nasci FD"],
-    ["Packraft","Model not chosen. Used from about 5,000 kr; new Alpacka Caribou about €940 on sale"],
+    ["Packraft","Vega Designs Femund 250 with spray deck, forest green. 250 × 95 cm, 3.7 kg, 200 kg load, removable fin"],
     ["#7 for sea trout and streamers","Guideline Embrace 9′ #7 kit. Rivermaniac stops at #6"],
     ["Tent","Comparing 3F UL Lanshan 2, Helsport Ringstind Superlight 1"]]}
 ];
@@ -399,7 +399,7 @@ const iconFor=n=>{for(const [r,k] of ICONS)if(r.test(n))return k;return "gear"};
 const CATICON={"Fly fishing":"rod","Spinning":"lure","Wading & clothing":"wader","Navigation & safety":"gps","Transport":"bike","Landing":"net","Tackle & storage":"box","Floatants & line care":"bottle","Packs":"pack","Camping":"hammock","Planned":"tent"};
 const use=k=>`<svg aria-hidden="true"><use href="#i-${k}"/></svg>`;
 // Weights in grams. true = estimate (shown with ≈); false = from the maker or shop.
-const W={
+const W={"Packraft":[3700,0],
 "Guideline Stoked 9′ #5":[94,false],"Vision Rivermaniac #4":[72,false],
 "Lawson Explorer G4":[160,true],"Shimano STC AX Multi Length":[150,true],"Shimano Nasci FC 2500":[240,true],"DUO Spearhead Ryuki × 6":[50,true],
 "Guideline Laxa waders":[1100,true],"Pool 12 Enduo wading boots":[1300,true],"Lawson fly vest":[450,true],"O'Pros wading belt":[100,true],
@@ -422,10 +422,10 @@ const W={
 // Planned prices in kr. null = not chosen yet.
 const P={
 "Guideline Experience Vest":1899,"Guideline 21 L zipper backpack":1599,"Guideline Laxa 3.0 Traction wading boots":2099,"Shimano Nasci FD 2500":1219,
-"Shimano Kairiki 8+ braid":237,"Packraft":10500,"#7 for sea trout and streamers":3349,"Tent":1551
+"Shimano Kairiki 8+ braid":237,"Packraft":7999,"#7 for sea trout and streamers":3349,"Tent":1551
 };
 const PRICED="10.12.2026";
-const PJ={"Guideline Experience Vest":"https://www.prisjakt.no/product.php?p=6217118","Guideline 21 L zipper backpack":"https://www.prisjakt.no/product.php?p=16810634","Guideline Laxa 3.0 Traction wading boots":"https://www.prisjakt.no/product.php?p=11884631","Shimano Nasci FD 2500":"https://www.prisjakt.no/product.php?p=15336543","Shimano Kairiki 8+ braid":"https://www.prisjakt.no/product.php?p=13875958","Packraft":"packraft","#7 for sea trout and streamers":"https://www.prisjakt.no/product.php?p=14635900","Tent":"Lanshan 2"};
+const PJ={"Guideline Experience Vest":"https://www.prisjakt.no/product.php?p=6217118","Guideline 21 L zipper backpack":"https://www.prisjakt.no/product.php?p=16810634","Guideline Laxa 3.0 Traction wading boots":"https://www.prisjakt.no/product.php?p=11884631","Shimano Nasci FD 2500":"https://www.prisjakt.no/product.php?p=15336543","Shimano Kairiki 8+ braid":"https://www.prisjakt.no/product.php?p=13875958","Packraft":"https://www.westsystem.no/produkt/vega-designs-femund-250-2/","#7 for sea trout and streamers":"https://www.prisjakt.no/product.php?p=14635900","Tent":"Lanshan 2"};
 const pjUrl=n=>/^https:/.test(PJ[n]||"")?PJ[n]:"https://www.prisjakt.no/search?search="+encodeURIComponent(PJ[n]||n);
 const PRESETS=[
  {k:"evening",place:"weather.drammenselva_amot",t:"Evening on Drammenselva",d:"Fly fishing at Åmot, wading to dusk",items:["Guideline Stoked 9′ #5","Vision Rivermaniac #4","Guideline Laxa waders","Pool 12 Enduo wading boots","Lawson fly vest","O'Pros wading belt","Newline Blaze sport glasses","Lamar clip-on polarized glasses","Lawson mosquito hat","Jacket","Rapala wading net","Dr Slick magnetic net keeper","RIO Powerflex tippet 4X","RIO Powerflex tippet 5X","RIO Powerflex tippet 6X","Tapered leaders","Strike indicators","Split shot","Retractor","Orvis Flip Focal","Scientific Anglers Switch tippet holder","Guideline Forceps Trout","Tiemco Shimazaki Dry-Shake","Loon Aquel","Staal Polarlys 500","Mosquito repellent","Knives"]},
@@ -530,7 +530,7 @@ const render=()=>{
       buy+=`<section class="card plan"><h3><span><span class="hic">${use("tent")}</span>Planned</span><small>${kr(budget)} kr left${unpriced?` + ${unpriced} unpriced`:""} · prices ${PRICED}</small></h3>`+
         (!cat.items.length?`<p class="empty">Everything on the list is bought.</p>`:"")+
         cat.items.map(([n,d])=>{const pid=idOf(cat.c,n);
-          return `<div class="item"><span></span><span class="ic">${icOf(n)}</span><div><b>${esc(n)}</b>${d?`<span>${esc(d)}</span>`:""}</div><div class="buy"><i class="wt">${esc(P[n]?kr(P[n])+" kr":"price not set")}</i><a class="pj" href="${pjUrl(n)}" target="_blank" rel="noopener">Prisjakt</a><button type="button" class="bbtn" data-buy="${pid}">Bought</button></div></div>`}).join("")+`</section>`;
+          return `<div class="item"><span></span><span class="ic">${icOf(n)}</span><div><b>${esc(n)}</b>${d?`<span>${esc(d)}</span>`:""}</div><div class="buy"><i class="wt">${esc(P[n]?kr(P[n])+" kr":"price not set")}</i><a class="pj" href="${pjUrl(n)}" target="_blank" rel="noopener">${/prisjakt/.test(pjUrl(n))?"Prisjakt":"Shop"}</a><button type="button" class="bbtn" data-buy="${pid}">Bought</button></div></div>`}).join("")+`</section>`;
       return;
     }
     if(filter!=="All"&&filter!==cat.c)return;
