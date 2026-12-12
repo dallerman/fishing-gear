@@ -363,6 +363,7 @@ const cats=[
     ["Tiemco Fly Line Revitalizer","Clean and slick up fly lines"]]},
   {c:"Packs",items:[
     ["Osprey Stratos 44","Overnight and mountain trips"],
+    ["Bergans Trollhetta 95 L","Large pack for multi-day trips. Top and full back opening, detachable daypack"],
     ["Dry bags","For sleeping bag and spare clothes"]]},
   {c:"Camping",items:[
     ["Grand Trunk Skeeter Beeter XT","Hammock with bug net, Forest Green"],
@@ -415,7 +416,7 @@ const ICONS=[
   [/first-aid|førstehjelp/i,"aid"],[/garmin|gps|compass/i,"gps"],[/bike|pannier/i,"bike"],[/headlamp|polarlys|lantern/i,"light"],
   [/burner|kettle|mug|bialetti|pan set|utensil|filter|trowel|thermos|spice/i,"cook"],[/sleeping bag|down bag/i,"sleep"],[/\bmat\b|aerostat|chair|pillow/i,"sleep"],
   [/hammock|skeeter|thermaquilt|trunk straps|ticket to the moon/i,"hammock"],[/tent|packraft|tarp/i,"tent"],
-  [/stratos|backpack|dry bag|vest/i,"pack"],[/glasses/i,"glasses"],[/boot|shoes/i,"boot"],[/wader|belt|jacket|hat|wool/i,"wader"],
+  [/stratos|trollhetta|backpack|dry bag|vest/i,"pack"],[/glasses/i,"glasses"],[/boot|shoes/i,"boot"],[/wader|belt|jacket|hat|wool/i,"wader"],
   [/\bnet\b/i,"net"],[/box/i,"box"],[/tippet|leader|fluorocarbon|braid|kairiki/i,"spool"],
   [/forceps|retractor|knife|knives|focal|split shot|indicator|tape|tear-aid|fire/i,"tool"],
   [/shake|aquel|floatant|revitalizer|repellent|thermacell/i,"bottle"],[/ryuki|lure/i,"lure"],[/reel|nasci/i,"reel"],
@@ -425,7 +426,7 @@ const iconFor=n=>{for(const [r,k] of ICONS)if(r.test(n))return k;return "gear"};
 const CATICON={"Hunting":"gun","Fly fishing":"rod","Spinning":"lure","Wading & clothing":"wader","Navigation & safety":"gps","Transport":"bike","Landing":"net","Tackle & storage":"box","Floatants & line care":"bottle","Packs":"pack","Camping":"hammock","Planned":"tent"};
 const use=k=>`<svg aria-hidden="true"><use href="#i-${k}"/></svg>`;
 // Weights in grams. true = estimate (shown with ≈); false = from the maker or shop.
-const W={"Packraft":[3700,0],
+const W={"Bergans Trollhetta 95 L":[2200,1],"Packraft":[3700,0],
 "Guideline Stoked 9′ #5":[94,false],"Vision Rivermaniac #4":[72,false],
 "Lawson Explorer G4":[160,true],"Shimano STC AX Multi Length":[150,true],"Shimano Nasci FC 2500":[240,true],"DUO Spearhead Ryuki × 6":[50,true],
 "Guideline Laxa waders":[1100,true],"Pool 12 Enduo wading boots":[1300,true],"Lawson fly vest":[450,true],"O'Pros wading belt":[100,true],
