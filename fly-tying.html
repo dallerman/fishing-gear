@@ -65,20 +65,23 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
     <div><b id="tCats">0</b><span>categories</span></div>
   </div>
 </div></header>
-<nav class="tabs" aria-label="Pages"><div class="wrap">
-  <a class="tab" href="index.html#trip">Trip</a>
-  <a class="tab" href="index.html#weather">Weather</a>
-  <a class="tab" href="index.html#gear">Gear</a>
-  <a class="tab" href="index.html#buy">To buy</a>
-  <a class="tab" href="fly-tying.html" aria-current="page">Fly tying</a>
+<nav class="tabs" aria-label="Sections"><div class="wrap">
+  <a class="tab" href="#inv" data-t="inv">Inventory</a>
+  <a class="tab" href="#buy" data-t="buy">To buy</a>
+  <a class="tab" href="index.html" style="margin-left:auto">Gear list ›</a>
 </div></nav>
-<main class="band"><div class="wrap">
+<main class="band" data-tab="inv"><div class="wrap">
   <div class="tools">
     <input id="q" type="search" placeholder="Search, e.g. Ahrex, olive, CDC" aria-label="Search materials">
   </div>
   <div class="tools" id="chips" role="group" aria-label="Filter by category"></div>
   <div class="grid" id="list"></div>
 </div></main>
+<section class="band" data-tab="buy"><div class="wrap">
+  <h2>Fly tying – to buy</h2>
+  <p class="sub" style="margin-bottom:14px">Only fly tying materials. Items marked Low, Out or To buy in the inventory show up here.</p>
+  <div class="grid" id="buyList"></div>
+</div></section>
 <footer class="band"><div class="wrap">Updated 12 December 2026. Hook quantities are the count printed on each pack.</div></footer>
 <script>
 const ITEMS=[["Hanák H230 BLR Competition", "Hooks", "Black nickel", "#14", 25, "In stock", "Hanák", "Dry, wet and nymph", "Barbless, medium wire, extra-long needle point"], ["Ahrex FW503 Dry Fly Light Barbless", "Hooks", "Black nickel", "#14", 24, "In stock", "Ahrex", "Dry flies, Rusty Spinner", "Barbless, light wire"], ["Ahrex FW503 Dry Fly Light Barbless", "Hooks", "Black nickel", "#18", 24, "In stock", "Ahrex", "Small dries and spinners", "Barbless, light wire"], ["Ahrex FW500 Dry Fly Traditional", "Hooks", "Black nickel", "#12", 24, "In stock", "Ahrex", "Elk Hair Caddis, dries", ""], ["Hends BL 510 Shrimp", "Hooks", "Black nickel", "#12", 25, "In stock", "Hends", "Klinkhammer, Superpuppan, emergers", "Barbless, 1X strong, reversed"], ["Hends 700 Streamer / Long Nymph", "Hooks", "Bronze", "#10", 25, "In stock", "Hends", "Woolly Bugger, long nymphs", "Forged, standard wire"], ["Hends 700 Streamer / Long Nymph", "Hooks", "Bronze", "#12", 25, "In stock", "Hends", "Woolly Bugger, long nymphs", "Forged, standard wire"], ["A. Jensen HO-105010 Shrimp/Dry/Nymph", "Hooks", "Black nickel", "#10", 20, "In stock", "A. Jensen", "Shrimp, dry, nymph", "3X long, straight eye, standard wire, special bend, forged. Labelled saltwater use"], ["Brass beads (messing kulehoder)", "Beads & weights", "Copper", "5 mm", null, "In stock", "Noroco", "", ""], ["Tungsten beads", "Beads & weights", "Copper", "4 mm", null, "In stock", "Nordisk Fiskeutstyr", "", "Item no. 13991001"], ["Fly-Rite dubbing", "Dubbing", "Dark Olive (Nr 3)", "", null, "In stock", "The Fly Co.", "", "Item no. 0720-03"], ["Fly-Rite dubbing", "Dubbing", "Golden Amber (Nr 14)", "", null, "In stock", "The Fly Co.", "", "Item no. 0720-14"], ["Superfine dubbing", "Dubbing", "05 (tan)", "", null, "In stock", "", "", ""], ["Camel dubbing", "Dubbing", "Dark Brown", "1 g", null, "In stock", "Sybai", "", ""], ["Super Fine dubbing", "Dubbing", "Callibaetis", "", null, "In stock", "", "", "Item no. SFD171. Made in USA"], ["Hare'e Wiggle Dub", "Dubbing", "Yellow Olive", "", null, "In stock", "Hareline", "", "Item no. HW384"], ["Tying thread", "Thread", "C08", "12/0, 100 m", null, "In stock", "Veevus", "", ""], ["Tying thread", "Thread", "B01", "14/0, 100 m", null, "In stock", "Veevus", "", ""], ["Ultra Wire", "Wire & tinsel", "Copper", "XS", null, "In stock", "UTC", "", "Made in USA"], ["French Oval Tinsel", "Wire & tinsel", "Silver", "", null, "In stock", "Veniard", "", ""], ["French Oval Tinsel", "Wire & tinsel", "Gold", "", null, "In stock", "Veniard", "", "Marked \"17\" on spool"], ["Fringe Wing", "Synthetics & flash", "Dark Blue", "", null, "In stock", "Veniard", "", "Item no. 00000FRW-083-Z"], ["Fish Scale baitfish fibre", "Synthetics & flash", "Yellow / gold", "", null, "In stock", "Just Add H2O", "", ""], ["Fish Scale baitfish fibre", "Synthetics & flash", "Copper / tan", "", null, "In stock", "Just Add H2O", "", ""], ["Dry Fly Polyyarn", "Synthetics & flash", "Caddis Brown", "3.6 m", null, "In stock", "Semperfli", "", ""], ["Dry Fly Polyyarn", "Synthetics & flash", "Golden Olive", "3.6 m", null, "In stock", "Semperfli", "", ""], ["Ready Stripped Hackle Quills", "Feathers & hackle", "Natural Grey", "", null, "In stock", "Veniard", "", "Item no. 00000RSQ-265-Z"], ["Grizzly Soft Hackle", "Feathers & hackle", "Tan", "", null, "In stock", "Hareline", "", "Item no. GS369"], ["Hen Saddle", "Feathers & hackle", "Grizzly", "", null, "In stock", "The Fly Company", "", "Item no. w(FM)74802-00"], ["Genetic feathers", "Feathers & hackle", "Grizzly", "", null, "In stock", "Whiting Farms", "", "Feather type not on label"], ["Premium CDC", "CDC", "Blue Dun", "", null, "In stock", "Fly-Dressing", "", "Item no. FD-CDC11"], ["Bucktail, whole", "Hair", "Natural White", "", null, "In stock", "Veniard", "", "Item no. 00000BWL-273-Z"], ["Fur", "Hair", "Red", "", null, "In stock", "Arctic Legend", "", "Finland, certified fur"]];
@@ -111,7 +114,14 @@ function render(){
   }
   document.getElementById("list").innerHTML=html||`<p class="empty">Nothing matches.</p>`;
 }
-renderChips();render();
+function renderBuy(){
+  const list=rows.filter(r=>stClass[r.status]);
+  document.getElementById("buyList").innerHTML=list.length?`<section class="card"><h3><span>Shopping list</span><small>${list.length} item${list.length>1?"s":""}</small></h3><ul>`+list.map(r=>`<li><i class="sw" style="background:${swatch(r.col)}"></i><span class="nm">${esc(r.name)} <span class="st ${stClass[r.status]}">${esc(r.status)}</span></span><span class="qty"></span><span class="meta">${[r.cat,r.brand,r.col,r.size].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("")}</span></li>`).join("")+`</ul></section>`:`<p class="empty">Nothing on the fly tying shopping list yet.</p>`;
+}
+const TABS=["inv","buy"];
+const showTab=t=>{if(!TABS.includes(t))t="inv";document.querySelectorAll("[data-tab]").forEach(el=>{el.hidden=el.dataset.tab!==t});document.querySelectorAll(".tab[data-t]").forEach(a=>{if(a.dataset.t===t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})};
+window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
+renderChips();render();renderBuy();showTab(location.hash.slice(1));
 </script>
 </body>
 </html>
