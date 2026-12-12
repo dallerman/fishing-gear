@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fly Tying Inventory</title>
+<meta http-equiv="Cache-Control" content="no-cache">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f2a26;--deep:#0a1f1c;--panel:#143832;--line:#2a524a;--ink:#e8f0ea;--mute:#a9c2b8;--pink:#ff6f7d;--gold:#e7b53c;--teal:#8fd0c0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3.5vw,44px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
+[hidden]{display:none!important}
+.top{background:var(--deep);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 32px}
+h1{font-size:clamp(34px,6vw,52px)}
+.sub{color:var(--mute);margin:6px 0 0;max-width:60ch}
+.tally{display:flex;gap:28px}
+.tally b{display:block;font:700 clamp(28px,4vw,40px)/1 "Barlow Condensed",sans-serif;color:var(--gold)}
+.tally span{color:var(--mute);font-size:14px}
+.tabs{position:sticky;top:0;z-index:20;background:var(--deep);border-bottom:1px solid var(--line);padding:8px max(5vw,16px)}
+.tabs .wrap{display:flex;gap:6px;overflow-x:auto}
+.tab{font:600 16px Barlow,sans-serif;color:var(--mute);border-bottom:3px solid transparent;padding:10px 14px;min-height:44px;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center}
+.tab[aria-current=page]{color:var(--ink);border-bottom-color:var(--pink)}
+.tab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+#q{flex:1 1 260px;font:inherit;color:var(--ink);background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px}
+#q:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.chip{font:600 14px Barlow,sans-serif;color:var(--mute);background:var(--deep);border:1px solid var(--line);border-radius:99px;padding:0 14px;min-height:38px;cursor:pointer}
+.chip[aria-pressed=true]{color:var(--deep);background:var(--teal);border-color:var(--teal)}
+.chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:24px;padding:14px 18px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.15)}
+.card h3 small{font:500 14px Barlow,sans-serif;color:var(--mute)}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:18px 1fr auto;gap:4px 12px;padding:10px 18px;border-top:1px solid rgba(255,255,255,.06)}
+li:first-child{border-top:0}
+.sw{width:16px;height:16px;border-radius:50%;margin-top:4px;border:1px solid rgba(255,255,255,.35)}
+.nm{font-weight:600}
+.meta{grid-column:2/4;color:var(--mute);font-size:14px}
+.meta span+span::before{content:" · "}
+.qty{font:700 20px/1.2 "Barlow Condensed",sans-serif;color:var(--gold);text-align:right;white-space:nowrap}
+.qty small{font:500 13px Barlow,sans-serif;color:var(--mute)}
+.st{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid currentColor}
+.st.low{color:var(--gold)}.st.out{color:var(--pink)}.st.buy{color:var(--teal)}
+.empty{color:var(--mute)}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div>
+    <h1>Fly tying</h1>
+    <p class="sub">Hooks, beads, dubbing, thread, flash and feathers on the tying bench.</p>
+  </div>
+  <div class="tally">
+    <div><b id="tItems">0</b><span>items</span></div>
+    <div><b id="tHooks">0</b><span>hooks</span></div>
+    <div><b id="tCats">0</b><span>categories</span></div>
+  </div>
+</div></header>
+<nav class="tabs" aria-label="Pages"><div class="wrap">
+  <a class="tab" href="index.html#trip">Trip</a>
+  <a class="tab" href="index.html#weather">Weather</a>
+  <a class="tab" href="index.html#gear">Gear</a>
+  <a class="tab" href="index.html#buy">To buy</a>
+  <a class="tab" href="fly-tying.html" aria-current="page">Fly tying</a>
+</div></nav>
+<main class="band"><div class="wrap">
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search, e.g. Ahrex, olive, CDC" aria-label="Search materials">
+  </div>
+  <div class="tools" id="chips" role="group" aria-label="Filter by category"></div>
+  <div class="grid" id="list"></div>
+</div></main>
+<footer class="band"><div class="wrap">Updated 12 December 2026. Hook quantities are the count printed on each pack.</div></footer>
+<script>
+const ITEMS=[["Hanák H230 BLR Competition", "Hooks", "Black nickel", "#14", 25, "In stock", "Hanák", "Dry, wet and nymph", "Barbless, medium wire, extra-long needle point"], ["Ahrex FW503 Dry Fly Light Barbless", "Hooks", "Black nickel", "#14", 24, "In stock", "Ahrex", "Dry flies, Rusty Spinner", "Barbless, light wire"], ["Ahrex FW503 Dry Fly Light Barbless", "Hooks", "Black nickel", "#18", 24, "In stock", "Ahrex", "Small dries and spinners", "Barbless, light wire"], ["Ahrex FW500 Dry Fly Traditional", "Hooks", "Black nickel", "#12", 24, "In stock", "Ahrex", "Elk Hair Caddis, dries", ""], ["Hends BL 510 Shrimp", "Hooks", "Black nickel", "#12", 25, "In stock", "Hends", "Klinkhammer, Superpuppan, emergers", "Barbless, 1X strong, reversed"], ["Hends 700 Streamer / Long Nymph", "Hooks", "Bronze", "#10", 25, "In stock", "Hends", "Woolly Bugger, long nymphs", "Forged, standard wire"], ["Hends 700 Streamer / Long Nymph", "Hooks", "Bronze", "#12", 25, "In stock", "Hends", "Woolly Bugger, long nymphs", "Forged, standard wire"], ["A. Jensen HO-105010 Shrimp/Dry/Nymph", "Hooks", "Black nickel", "#10", 20, "In stock", "A. Jensen", "Shrimp, dry, nymph", "3X long, straight eye, standard wire, special bend, forged. Labelled saltwater use"], ["Brass beads (messing kulehoder)", "Beads & weights", "Copper", "5 mm", null, "In stock", "Noroco", "", ""], ["Tungsten beads", "Beads & weights", "Copper", "4 mm", null, "In stock", "Nordisk Fiskeutstyr", "", "Item no. 13991001"], ["Fly-Rite dubbing", "Dubbing", "Dark Olive (Nr 3)", "", null, "In stock", "The Fly Co.", "", "Item no. 0720-03"], ["Fly-Rite dubbing", "Dubbing", "Golden Amber (Nr 14)", "", null, "In stock", "The Fly Co.", "", "Item no. 0720-14"], ["Superfine dubbing", "Dubbing", "05 (tan)", "", null, "In stock", "", "", ""], ["Camel dubbing", "Dubbing", "Dark Brown", "1 g", null, "In stock", "Sybai", "", ""], ["Super Fine dubbing", "Dubbing", "Callibaetis", "", null, "In stock", "", "", "Item no. SFD171. Made in USA"], ["Hare'e Wiggle Dub", "Dubbing", "Yellow Olive", "", null, "In stock", "Hareline", "", "Item no. HW384"], ["Tying thread", "Thread", "C08", "12/0, 100 m", null, "In stock", "Veevus", "", ""], ["Tying thread", "Thread", "B01", "14/0, 100 m", null, "In stock", "Veevus", "", ""], ["Ultra Wire", "Wire & tinsel", "Copper", "XS", null, "In stock", "UTC", "", "Made in USA"], ["French Oval Tinsel", "Wire & tinsel", "Silver", "", null, "In stock", "Veniard", "", ""], ["French Oval Tinsel", "Wire & tinsel", "Gold", "", null, "In stock", "Veniard", "", "Marked \"17\" on spool"], ["Fringe Wing", "Synthetics & flash", "Dark Blue", "", null, "In stock", "Veniard", "", "Item no. 00000FRW-083-Z"], ["Fish Scale baitfish fibre", "Synthetics & flash", "Yellow / gold", "", null, "In stock", "Just Add H2O", "", ""], ["Fish Scale baitfish fibre", "Synthetics & flash", "Copper / tan", "", null, "In stock", "Just Add H2O", "", ""], ["Dry Fly Polyyarn", "Synthetics & flash", "Caddis Brown", "3.6 m", null, "In stock", "Semperfli", "", ""], ["Dry Fly Polyyarn", "Synthetics & flash", "Golden Olive", "3.6 m", null, "In stock", "Semperfli", "", ""], ["Ready Stripped Hackle Quills", "Feathers & hackle", "Natural Grey", "", null, "In stock", "Veniard", "", "Item no. 00000RSQ-265-Z"], ["Grizzly Soft Hackle", "Feathers & hackle", "Tan", "", null, "In stock", "Hareline", "", "Item no. GS369"], ["Hen Saddle", "Feathers & hackle", "Grizzly", "", null, "In stock", "The Fly Company", "", "Item no. w(FM)74802-00"], ["Genetic feathers", "Feathers & hackle", "Grizzly", "", null, "In stock", "Whiting Farms", "", "Feather type not on label"], ["Premium CDC", "CDC", "Blue Dun", "", null, "In stock", "Fly-Dressing", "", "Item no. FD-CDC11"], ["Bucktail, whole", "Hair", "Natural White", "", null, "In stock", "Veniard", "", "Item no. 00000BWL-273-Z"], ["Fur", "Hair", "Red", "", null, "In stock", "Arctic Legend", "", "Finland, certified fur"]];
+const ORDER=["Hooks","Beads & weights","Thread","Wire & tinsel","Dubbing","Synthetics & flash","Feathers & hackle","CDC","Hair","Foam","Tools","Adhesives & finishes"];
+const SW={"black nickel":"#2b2b2e","bronze":"#8a6a3a","copper":"#b8673a","dark olive":"#55602c","golden amber":"#e0a020","05":"#c8b48a","tan":"#c8a878","dark brown":"#4a2e1e","callibaetis":"#8b7b6b","yellow olive":"#8a8a30","c08":"#777","b01":"#777","silver":"#c9ccd0","gold":"#d8b040","dark blue":"#2a3e8a","yellow":"#d6c040","caddis brown":"#9a5a1e","golden olive":"#a08a30","natural grey":"#8e8e88","grizzly":"#9a9a9a","blue dun":"#8a8f98","natural white":"#eeeae0","red":"#a8282c"};
+const swatch=c=>{c=(c||"").toLowerCase();for(const k in SW)if(c.startsWith(k))return SW[k];return "#6a7d76"};
+const esc=s=>String(s??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const rows=ITEMS.map(r=>({name:r[0],cat:r[1],col:r[2],size:r[3],qty:r[4],status:r[5],brand:r[6],use:r[7],notes:r[8]}));
+const cats=ORDER.filter(c=>rows.some(r=>r.cat===c)).concat([...new Set(rows.map(r=>r.cat))].filter(c=>!ORDER.includes(c)));
+let filter="All",query="";
+document.getElementById("tItems").textContent=rows.length;
+document.getElementById("tHooks").textContent=rows.filter(r=>r.cat==="Hooks").reduce((a,r)=>a+(r.qty||0),0);
+document.getElementById("tCats").textContent=cats.length;
+const chips=document.getElementById("chips");
+const renderChips=()=>{chips.innerHTML=["All",...cats].map(c=>`<button type="button" class="chip" data-c="${esc(c)}" aria-pressed="${c===filter}">${esc(c)}</button>`).join("")};
+chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;filter=b.dataset.c;renderChips();render()});
+document.getElementById("q").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();render()});
+const stClass={"Low":"low","Out":"out","To buy":"buy"};
+function render(){
+  let html="";
+  for(const c of cats){
+    if(filter!=="All"&&filter!==c)continue;
+    const list=rows.filter(r=>r.cat===c&&(!query||Object.values(r).join(" ").toLowerCase().includes(query)));
+    if(!list.length)continue;
+    html+=`<section class="card"><h3><span>${esc(c)}</span><small>${list.length} item${list.length>1?"s":""}</small></h3><ul>`+list.map(r=>{
+      const meta=[r.brand,r.col,r.size].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("");
+      const extra=[r.use&&("For: "+r.use),r.notes].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("");
+      const st=stClass[r.status]?` <span class="st ${stClass[r.status]}">${esc(r.status)}</span>`:"";
+      return `<li><i class="sw" style="background:${swatch(r.col)}"></i><span class="nm">${esc(r.name)}${st}</span><span class="qty">${r.qty!=null?esc(r.qty)+" <small>pcs</small>":""}</span><span class="meta">${meta}</span>${extra?`<span class="meta">${extra}</span>`:""}</li>`}).join("")+`</ul></section>`;
+  }
+  document.getElementById("list").innerHTML=html||`<p class="empty">Nothing matches.</p>`;
+}
+renderChips();render();
+</script>
+</body>
+</html>
